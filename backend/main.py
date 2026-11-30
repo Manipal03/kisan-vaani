@@ -1,5 +1,6 @@
 """Kisan Vaani API (FastAPI). Stateless understanding + SQLite escalations."""
 import os
+from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -134,3 +135,18 @@ def reply_escalation(esc_id: int, body: ReplyIn):
 def replies(device_id: str):
     """Polled by the farmer screen every 5 seconds."""
     return {"replies": db.replies_for(device_id), "open": db.open_for(device_id)}
+
+
+# ------------------------------------------------------------------ single-container mode (Render / Railway)
+# If STATIC_DIR points at the built frontend, this API also serves it, so one container is enough.
+# With docker compose this is unused: nginx serves the frontend there.
+_static = os.getenv("STATIC_DIR")
+if _static and Path(_static).is_dir():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/assets", StaticFiles(directory=Path(_static) / "assets"), name="assets")
+
+    @app.get("/{path:path}")
+    def spa(path: str):
+        f = Path(_static) / path
+        return FileResponse(f if path and f.is_file() else Path(_static) / "index.html")

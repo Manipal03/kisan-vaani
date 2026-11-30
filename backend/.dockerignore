@@ -1,0 +1,4 @@
+__pycache__
+*.pyc
+local-data
+.pytest_cache

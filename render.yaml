@@ -1,0 +1,19 @@
+# Render blueprint: New + > Blueprint > pick this repo. Free plan works (sleeps when idle, data resets on redeploy).
+services:
+  - type: web
+    name: kisan-vaani
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DEFAULT_LAT
+        value: "17.97"
+      - key: DEFAULT_LON
+        value: "79.59"
