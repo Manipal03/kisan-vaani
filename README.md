@@ -40,7 +40,7 @@ Use **Chrome** (desktop or Android) for the microphone. On first tap the app gre
 
 | Feature | Keyless default (what you get from `docker compose up`) | Optional upgrade |
 |---|---|---|
-| Speech to text | Browser Web Speech API (`te-IN` / `hi-IN` / `ta-IN` from the language chip) | Sarvam Saarika, auto language detection |
+| Speech to text | Browser Web Speech API (`te-IN` / `hi-IN` / `ta-IN` from the language chip) | Sarvam Saaras, auto language detection |
 | Text to speech | Browser `speechSynthesis`, picks a voice matching the language | Sarvam Bulbul |
 | Understanding | Rule-based extractor + Telugu/Hindi/Tamil/English/romanised synonym map + KB scoring | Gemini or Claude extracts the same fields; officer replies get translated |
 | Weather | Open-Meteo (no key): rain in the past 3 and next 3 days | n/a |
@@ -50,13 +50,13 @@ If a feature needs a key that is not set, the footer shows **"key not set"** and
 
 ### Optional keys (`.env.example`)
 
-Copy `.env.example` to `.env` only if you want an upgrade, then `docker compose up --build` again.
+**Full step-by-step guide: [`docs/SETUP_KEYS.md`](docs/SETUP_KEYS.md)** (where to get each key, what to paste, how to verify, troubleshooting). Short version: copy `.env.example` to `.env`, add your keys, run `docker compose up --build -d`, then open <http://localhost:8080/api/providers/check> or tap **🔑 Test my API keys** in the app footer.
 
 | Variable | Enables | If empty |
 |---|---|---|
-| `SARVAM_API_KEY` | Saarika STT + Bulbul TTS (`SARVAM_STT_MODEL`, `SARVAM_TTS_MODEL`, `SARVAM_SPEAKER` can override defaults) | Browser STT/TTS |
-| `GEMINI_API_KEY` | LLM field extraction, officer-reply translation, photo note (`GEMINI_MODEL`, default `gemini-2.5-flash`) | Rules only; "translation key not set" on `/officer` |
-| `ANTHROPIC_API_KEY` | Same as Gemini, used if no Gemini key (`ANTHROPIC_MODEL`) | Same |
+| `SARVAM_API_KEY` | Sarvam Saaras speech-to-text (`saaras:v4`) + Bulbul text-to-speech (`bulbul:v4-flash`). Tunable: `SARVAM_STT_MODEL`, `SARVAM_STT_MODE`, `SARVAM_TTS_MODEL`, `SARVAM_SPEAKER_TE/HI/TA` | Browser STT/TTS |
+| `GEMINI_API_KEY` | LLM field extraction, officer-reply translation, photo note (`GEMINI_MODEL`, default `gemini-3.5-flash-lite`, with automatic fallbacks if a model is retired) | Rules only; "translation key not set" on `/officer` |
+| `ANTHROPIC_API_KEY` | Same as Gemini, used if no Gemini key (`ANTHROPIC_MODEL`, `LLM_PROVIDER` to force one) | Same |
 | `DEFAULT_LAT` / `DEFAULT_LON` | Fallback location when geolocation is denied (default Warangal 17.97, 79.59) | Warangal |
 
 The LLM may only choose from our canonical crop, symptom and plant-part terms. **All advice text comes from the knowledge base**, never from the LLM.
@@ -152,7 +152,7 @@ A root `Dockerfile` builds the frontend and serves it from the API in a single c
 
 * Demo knowledge base (27 entries; 7 crops with specific advice, many more with general advice). Not agronomic advice. Needs expert review and local validation before any real use.
 * Browser speech recognition quality varies by device and dialect; Web Speech needs a network connection and is Chrome-centric. Telugu and Tamil TTS voices are often missing on desktop.
-* Sarvam and LLM paths are implemented against their public REST APIs but need your own keys to exercise.
+* Sarvam and LLM paths follow the providers' documented REST APIs (checked 30 Nov 2026) but I could not exercise them without keys. Use **🔑 Test my API keys** to verify yours in seconds.
 * Open-Meteo is free for non-commercial use; a commercial launch needs a paid plan or another weather source.
 * No authentication, rate limiting or personal-data protection yet. Photos and transcripts are stored in the Docker volume.
 

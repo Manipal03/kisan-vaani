@@ -98,6 +98,7 @@ export default function Farmer() {
   const [diaryOpen, setDiaryOpen] = useState(false);
   const [openIds, setOpenIds] = useState<number[]>([]);
   const [hideWait, setHideWait] = useState(false);
+  const [keyCheck, setKeyCheck] = useState<Record<string, any> | "loading" | "error" | null>(null);
 
   // Mutable conversation state lives in refs so async voice flows always see the latest values.
   const langRef = useRef<Lang>(lang);
@@ -636,6 +637,11 @@ export default function Farmer() {
     window.scrollTo({ top: 400, behavior: "smooth" });
   }
 
+  async function testKeys() {
+    setKeyCheck("loading");
+    try { setKeyCheck(await getJson<Record<string, any>>("/api/providers/check")); } catch { setKeyCheck("error"); }
+  }
+
   // ------------------------------------------------------------------ render
   const L = lang;
   const listening = phase === "listening";
@@ -893,7 +899,7 @@ export default function Farmer() {
           Demo knowledge base · not agronomic advice · follow the label, wear gloves
         </div>
         <div className="flex flex-wrap gap-1">
-          {[`STT: ${health?.stt ?? "browser"}`, `TTS: ${health?.tts ?? "browser"}`, `AI: ${health?.understanding ?? "rules"}`, "Weather: Open-Meteo", "KB: demo data"].map((x) => (
+          {[`STT: ${health?.stt === "sarvam" ? health.models?.stt : "browser"}`, `TTS: ${health?.tts === "sarvam" ? health.models?.tts : "browser"}`, `AI: ${health?.llm && health.llm !== "none" ? health.models?.llm : "rules"}`, "Weather: Open-Meteo", "KB: demo data"].map((x) => (
             <span key={x} className="rounded-full bg-slate-100 px-2 py-0.5 ring-1 ring-slate-200">{x}</span>
           ))}
           {health && !health.keys.sarvam && <span className="rounded-full bg-slate-100 px-2 py-0.5 ring-1 ring-slate-200">Sarvam: key not set</span>}
@@ -908,6 +914,20 @@ export default function Farmer() {
             <label className="flex items-center gap-1"><input type="checkbox" checked={bargeIn} onChange={(e) => setBargeIn(e.target.checked)} /> voice barge-in</label>
             <label className="flex items-center gap-1"><input type="checkbox" checked={showTrace} onChange={(e) => setShowTrace(e.target.checked)} /> trace</label>
             <a className="underline" href="/officer">officer view</a>
+          </div>
+          <div className="mt-2">
+            <button onClick={() => void testKeys()} className="rounded-full bg-indigo-700 px-3 py-1 text-xs font-bold text-white active:bg-indigo-800">🔑 Test my API keys</button>
+            {keyCheck === "loading" && <span className="ml-2">checking…</span>}
+            {keyCheck === "error" && <span className="ml-2 text-red-700">could not reach the API</span>}
+            {keyCheck && typeof keyCheck === "object" && (
+              <ul className="mt-1 space-y-0.5">
+                {Object.entries(keyCheck).filter(([k]) => k !== "active").map(([k, v]: [string, any]) => (
+                  <li key={k}>
+                    {v.ok === true ? "✅" : v.ok === false ? "❌" : "⚪"} <b>{k.replace("_", " ")}</b> · {v.model} · {v.detail}{v.ms ? ` (${v.ms} ms)` : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </details>
       </footer>

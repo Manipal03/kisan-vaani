@@ -1,15 +1,18 @@
-"""Third-party providers, each behind one small function so any of them can be swapped.
+"""Third-party providers, each behind small functions so any of them can be swapped.
 
 - Weather: Open-Meteo (no key).
 - LLM extraction / translation / photo note: optional (Gemini or Anthropic key).
 - Sarvam speech-to-text / text-to-speech: optional (SARVAM_API_KEY).
 Every function fails soft: no key or any error returns None / ok=False and the app carries on.
+Run `check_providers()` (or open /api/providers/check) to test each configured key with a live call.
 """
 import base64
+import io
 import json
 import os
 import re
 import time
+import wave
 
 import httpx
 
@@ -44,51 +47,114 @@ def get_weather(lat: float, lon: float) -> dict:
     return out
 
 
+# ------------------------------------------------------------------ settings (all overridable from .env)
+
+def _env(name: str, default: str) -> str:
+    return (os.getenv(name) or default).strip()
+
+
+def settings() -> dict:
+    """Every tunable provider parameter and its current value (never includes the keys themselves)."""
+    return {
+        "sarvam_stt_model": _env("SARVAM_STT_MODEL", "saaras:v4"),
+        "sarvam_stt_mode": _env("SARVAM_STT_MODE", "transcribe"),
+        "sarvam_tts_model": _env("SARVAM_TTS_MODEL", "bulbul:v4-flash"),
+        "sarvam_speaker_te": _env("SARVAM_SPEAKER_TE", "kavitha_te_conversation"),
+        "sarvam_speaker_hi": _env("SARVAM_SPEAKER_HI", "simran_hi_conversation"),
+        "sarvam_speaker_ta": _env("SARVAM_SPEAKER_TA", "vijay_ta_narration"),
+        "gemini_model": _env("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        "anthropic_model": _env("ANTHROPIC_MODEL", "claude-haiku-5-5"),
+        "llm_provider": _env("LLM_PROVIDER", "auto"),
+    }
+
+
+def _err(r: httpx.Response) -> str:
+    return f"HTTP {r.status_code}: {r.text[:140].strip()}"
+
+
 # ------------------------------------------------------------------ LLM (optional)
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5")
+# If the configured Gemini model is retired (Google retires models on a schedule), try these next.
+GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash-lite"]
+_gemini_working: dict = {}
 
 
 def llm_name():
-    """Which LLM is active: 'gemini', 'claude' or None. Gemini is tried first."""
-    if os.getenv("GEMINI_API_KEY"):
+    """Which LLM is active: 'gemini', 'claude' or None. LLM_PROVIDER=gemini|anthropic forces one; auto tries Gemini first."""
+    pref = settings()["llm_provider"].lower()
+    g, a = bool(os.getenv("GEMINI_API_KEY")), bool(os.getenv("ANTHROPIC_API_KEY"))
+    if pref in ("anthropic", "claude") and a:
+        return "claude"
+    if pref == "gemini" and g:
         return "gemini"
-    if os.getenv("ANTHROPIC_API_KEY"):
+    if g:
+        return "gemini"
+    if a:
         return "claude"
     return None
 
 
-def _llm_call(prompt: str, image: bytes | None = None, want_json: bool = False) -> str | None:
-    """One thin call to whichever LLM key is set. Returns text, or None on any problem."""
-    name = llm_name()
+def _gemini(prompt: str, image: bytes | None = None, want_json: bool = False):
+    """Returns (text, error). Tries the configured model, then known fallbacks if a model is gone (404)."""
+    key = os.getenv("GEMINI_API_KEY", "")
+    parts: list = [{"text": prompt}]
+    if image:
+        parts.append({"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(image).decode()}})
+    body: dict = {"contents": [{"parts": parts}], "generationConfig": {"temperature": 0}}
+    if want_json:
+        body["generationConfig"]["responseMimeType"] = "application/json"
+    models = []
+    for m in [_gemini_working.get("m"), settings()["gemini_model"], *GEMINI_FALLBACKS]:
+        if m and m not in models:
+            models.append(m)
+    last = "no model tried"
+    for m in models:
+        try:
+            r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                           headers={"x-goog-api-key": key}, json=body, timeout=15.0)
+        except Exception as e:
+            return None, f"network: {type(e).__name__}"
+        if r.status_code == 200:
+            try:
+                _gemini_working["m"] = m
+                return r.json()["candidates"][0]["content"]["parts"][0]["text"], None
+            except Exception:
+                last = "unexpected response shape"
+                continue
+        last = f"{m}: {_err(r)}"
+        if r.status_code in (401, 403, 429) or "API key not valid" in r.text:  # bad key or quota: other models will not help
+            return None, ("invalid API key: " if "API key not valid" in r.text else "") + last
+    return None, last
+
+
+def _claude(prompt: str, image: bytes | None = None):
+    key = os.getenv("ANTHROPIC_API_KEY", "")
+    content: list = [{"type": "text", "text": prompt}]
+    if image:
+        content.insert(0, {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                                       "data": base64.b64encode(image).decode()}})
     try:
-        if name == "gemini":
-            parts: list = [{"text": prompt}]
-            if image:
-                parts.append({"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(image).decode()}})
-            body: dict = {"contents": [{"parts": parts}], "generationConfig": {"temperature": 0}}
-            if want_json:
-                body["generationConfig"]["responseMimeType"] = "application/json"
-            r = httpx.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-                headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=12.0)
-            r.raise_for_status()
-            return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-        if name == "claude":
-            content: list = [{"type": "text", "text": prompt}]
-            if image:
-                content.insert(0, {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
-                                                               "data": base64.b64encode(image).decode()}})
-            r = httpx.post(
-                "https://api.anthropic.com/v1/messages",
-                headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"},
-                json={"model": ANTHROPIC_MODEL, "max_tokens": 400, "messages": [{"role": "user", "content": content}]},
-                timeout=12.0)
-            r.raise_for_status()
-            return r.json()["content"][0]["text"]
+        r = httpx.post("https://api.anthropic.com/v1/messages",
+                       headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
+                       json={"model": settings()["anthropic_model"], "max_tokens": 400, "messages": [{"role": "user", "content": content}]},
+                       timeout=15.0)
+    except Exception as e:
+        return None, f"network: {type(e).__name__}"
+    if r.status_code != 200:
+        return None, _err(r)
+    try:
+        return r.json()["content"][0]["text"], None
     except Exception:
-        return None
+        return None, "unexpected response shape"
+
+
+def _llm_call(prompt: str, image: bytes | None = None, want_json: bool = False) -> str | None:
+    """One thin call to whichever LLM key is active. Returns text, or None on any problem."""
+    name = llm_name()
+    if name == "gemini":
+        return _gemini(prompt, image, want_json)[0]
+    if name == "claude":
+        return _claude(prompt, image)[0]
     return None
 
 
@@ -122,7 +188,7 @@ def llm_translate(text: str, target_lang: str):
     """Translate an officer's reply into the farmer's language. None if no LLM key or on failure."""
     if not llm_name():
         return None
-    names = {"te": "Telugu (Telangana spoken style)", "hi": "Hindi", "ta": "Tamil", "en": "English"}
+    names = {"te": "Telugu (natural spoken style)", "hi": "Hindi", "ta": "Tamil", "en": "English"}
     prompt = (
         f"Translate this message from an agricultural extension officer into {names.get(target_lang, 'Telugu')}, in simple spoken style "
         "for a farmer. Do not add, remove or change any advice. If it is already in that language, return it unchanged. "
@@ -144,32 +210,122 @@ def vision_note(image_bytes: bytes):
 
 # ------------------------------------------------------------------ Sarvam voice (optional)
 
+def _sarvam_headers():
+    return {"api-subscription-key": os.getenv("SARVAM_API_KEY", "")}
+
+
+def sarvam_stt_call(audio: bytes, content_type: str):
+    """Returns (result, error). Auto-detects the language so a farmer may speak any supported Indian language."""
+    s = settings()
+    data = {"model": s["sarvam_stt_model"], "language_code": "unknown"}
+    if s["sarvam_stt_model"].startswith("saaras"):
+        data["mode"] = s["sarvam_stt_mode"]  # transcribe | codemix | verbatim | translit | translate
+    try:
+        r = httpx.post("https://api.sarvam.ai/speech-to-text", headers=_sarvam_headers(),
+                       files={"file": ("speech.webm", audio, content_type or "audio/webm")}, data=data, timeout=25.0)
+    except Exception as e:
+        return None, f"network: {type(e).__name__}"
+    if r.status_code != 200:
+        return None, _err(r)
+    d = r.json()
+    return {"transcript": d.get("transcript", ""), "language_code": d.get("language_code")}, None
+
+
 def sarvam_stt(audio: bytes, content_type: str):
-    key = os.getenv("SARVAM_API_KEY")
-    if not key:
+    if not os.getenv("SARVAM_API_KEY"):
         return None
-    try:
-        r = httpx.post(
-            "https://api.sarvam.ai/speech-to-text", headers={"api-subscription-key": key},
-            files={"file": ("speech.webm", audio, content_type or "audio/webm")},
-            data={"model": os.getenv("SARVAM_STT_MODEL", "saarika:v2.5"), "language_code": "unknown"}, timeout=25.0)
-        r.raise_for_status()
-        d = r.json()
-        return {"transcript": d.get("transcript", ""), "language_code": d.get("language_code")}
-    except Exception:
-        return None
+    return sarvam_stt_call(audio, content_type)[0]
 
 
-def sarvam_tts(text: str, lang_code: str):
-    key = os.getenv("SARVAM_API_KEY")
-    if not key:
+def _speaker_for(lang_code: str) -> str:
+    s = settings()
+    return {"te": s["sarvam_speaker_te"], "hi": s["sarvam_speaker_hi"], "ta": s["sarvam_speaker_ta"]}.get(lang_code[:2], "")
+
+
+def sarvam_tts_call(text: str, lang_code: str, pace: float = 1.0):
+    """Returns (result, error). Tries the configured model + per-language persona, then bulbul:v3 as a safety net.
+    Sarvam's current field is `language_code`; if the API rejects it we retry with the older `target_language_code`."""
+    s = settings()
+    attempts = [(s["sarvam_tts_model"], _speaker_for(lang_code))]
+    if s["sarvam_tts_model"] != "bulbul:v3":
+        attempts.append(("bulbul:v3", "priya"))
+    last = "no attempt"
+    for model, speaker in attempts:
+        for lang_field in ("language_code", "target_language_code"):
+            body = {"text": text[:2500], lang_field: lang_code, "model": model, "pace": max(0.5, min(2.0, pace)),
+                    "speech_sample_rate": 22050, "output_audio_codec": "wav"}
+            if speaker:
+                body["speaker"] = speaker
+            try:
+                r = httpx.post("https://api.sarvam.ai/text-to-speech", headers=_sarvam_headers(), json=body, timeout=25.0)
+            except Exception as e:
+                return None, f"network: {type(e).__name__}"
+            if r.status_code == 200:
+                try:
+                    return {"audio": r.json()["audios"][0], "mime": "audio/wav", "model": model}, None
+                except Exception:
+                    last = "unexpected response shape"
+                    continue
+            last = _err(r)
+            if r.status_code in (401, 403, 429):
+                return None, last
+            if r.status_code not in (400, 422):
+                break
+    return None, last
+
+
+def sarvam_tts(text: str, lang_code: str, pace: float = 1.0):
+    if not os.getenv("SARVAM_API_KEY"):
         return None
-    try:
-        r = httpx.post(
-            "https://api.sarvam.ai/text-to-speech", headers={"api-subscription-key": key},
-            json={"text": text[:1500], "target_language_code": lang_code, "model": os.getenv("SARVAM_TTS_MODEL", "bulbul:v2"),
-                  "speaker": os.getenv("SARVAM_SPEAKER", "anushka")}, timeout=25.0)
-        r.raise_for_status()
-        return {"audio": r.json()["audios"][0], "mime": "audio/wav"}
-    except Exception:
-        return None
+    return sarvam_tts_call(text, lang_code, pace)[0]
+
+
+# ------------------------------------------------------------------ live key check
+
+def _silent_wav() -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(b"\x00\x00" * 16000)  # one second of silence
+    return buf.getvalue()
+
+
+def check_providers() -> dict:
+    """Test every configured key with one small live call. Never returns the keys."""
+    s = settings()
+    out: dict = {}
+
+    def row(configured, fn, model, hint):
+        if not configured:
+            return {"configured": False, "ok": None, "model": model, "detail": hint}
+        t0 = time.time()
+        ok, detail = fn()
+        return {"configured": True, "ok": ok, "model": model, "detail": detail, "ms": int((time.time() - t0) * 1000)}
+
+    def sarvam_stt_test():
+        res, err = sarvam_stt_call(_silent_wav(), "audio/wav")
+        return (res is not None), (err or "key accepted, model reachable")
+
+    def sarvam_tts_test():
+        res, err = sarvam_tts_call("నమస్కారం", "te-IN")
+        return (res is not None), (err or f"voice generated with {res['model']}")
+
+    def gemini_test():
+        text, err = _gemini("Reply with the single word OK.")
+        return bool(text), (err or f"answered with {_gemini_working.get('m', s['gemini_model'])}")
+
+    def claude_test():
+        text, err = _claude("Reply with the single word OK.")
+        return bool(text), (err or "key accepted, model reachable")
+
+    sarvam = bool(os.getenv("SARVAM_API_KEY"))
+    out["sarvam_stt"] = row(sarvam, sarvam_stt_test, s["sarvam_stt_model"], "SARVAM_API_KEY not set: browser speech recognition is used")
+    out["sarvam_tts"] = row(sarvam, sarvam_tts_test, s["sarvam_tts_model"], "SARVAM_API_KEY not set: browser voices are used")
+    out["gemini"] = row(bool(os.getenv("GEMINI_API_KEY")), gemini_test, s["gemini_model"], "GEMINI_API_KEY not set")
+    out["anthropic"] = row(bool(os.getenv("ANTHROPIC_API_KEY")), claude_test, s["anthropic_model"], "ANTHROPIC_API_KEY not set")
+    w = get_weather(DEFAULT_LAT, DEFAULT_LON)
+    out["open_meteo"] = {"configured": True, "ok": w["ok"], "model": "forecast", "detail": "reachable" if w["ok"] else w.get("error", "unreachable")}
+    out["active"] = {"llm": llm_name(), "stt": "sarvam" if sarvam else "browser", "tts": "sarvam" if sarvam else "browser"}
+    return out

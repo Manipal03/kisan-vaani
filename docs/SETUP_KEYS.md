@@ -1,0 +1,126 @@
+# Setup guide: Sarvam voice and LLM keys (optional)
+
+Kisan Vaani **works without any key**. Add keys only to upgrade it:
+
+| Key | What it upgrades | Without it |
+|---|---|---|
+| `SARVAM_API_KEY` | Natural Telugu / Hindi / Tamil **voice** (text to speech) and **speech recognition** with automatic language detection | Browser voices and browser speech recognition |
+| `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` | Understands messy or code-mixed sentences, **translates the officer's reply** into the farmer's language, adds a one-line **photo note** for the officer | Rules engine, officer picks the reply language |
+
+You can set any one, two or all three. The LLM never writes advice: it only picks crop and symptom terms from our vocabulary, and every answer still comes from `backend/data/kb.json`.
+
+> 🔒 **Keys are secrets.** Put them only in your local `.env` file (already in `.gitignore`). Never paste them into chats, screenshots, issues or the video. If one leaks, delete it in the provider's console and make a new one.
+
+---
+
+## Step 1. Get the keys
+
+**Sarvam AI** (Indian-language speech)
+1. Open the Sarvam docs at <https://docs.sarvam.ai> and sign in to the Sarvam dashboard from there.
+2. Create an **API key** and copy it. Sarvam authenticates with the header `api-subscription-key`.
+3. New accounts normally get some free credits; check the dashboard for your balance. Speech is billed per usage.
+
+**Google Gemini** (LLM, free tier available)
+1. Open Google AI Studio: <https://aistudio.google.com/apikey> and sign in.
+2. **Create API key** and copy it.
+3. Privacy note: on Google's free tier, prompts may be used to improve their products. That is fine for a demo; for real farmers' data use a paid (billing-enabled) project.
+
+**Anthropic Claude** (alternative to Gemini)
+1. Open the Anthropic Console: <https://console.anthropic.com> and sign in.
+2. **API keys → Create key**, copy it. Add a little credit under Billing.
+
+## Step 2. Put them in `.env`
+
+In the project folder (next to `docker-compose.yml`):
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Fill in only the keys you have. Everything else already has a good default:
+
+```ini
+SARVAM_API_KEY=your-sarvam-key
+GEMINI_API_KEY=your-gemini-key
+# ANTHROPIC_API_KEY=your-anthropic-key   (optional, used if no Gemini key)
+```
+
+## Step 3. Restart so the app picks them up
+
+```powershell
+docker compose up --build -d
+```
+
+(Changed only `.env`? `docker compose up -d --force-recreate api` is enough.)
+
+## Step 4. Verify
+
+Pick any one:
+
+1. **Footer on the farmer screen** (<http://localhost:8080>): the pills now read `STT: saaras:v4 · TTS: bulbul:v4-flash · AI: gemini-3.5-flash-lite` instead of "browser" / "rules", and "key not set" disappears.
+2. **🔑 Test my API keys**: open *⚙ Developer toggles* in the footer and tap the button. Each configured key gets one tiny live call and shows ✅ or ❌ with the reason and the time taken.
+3. **Browser or terminal**: open <http://localhost:8080/api/providers/check>, or
+
+```powershell
+curl http://localhost:8080/api/providers/check
+```
+
+Typical result with all keys working:
+
+```json
+{
+  "sarvam_stt": { "configured": true, "ok": true, "model": "saaras:v4", "detail": "key accepted, model reachable" },
+  "sarvam_tts": { "configured": true, "ok": true, "model": "bulbul:v4-flash", "detail": "voice generated with bulbul:v4-flash" },
+  "gemini":     { "configured": true, "ok": true, "model": "gemini-3.5-flash-lite", "detail": "answered with gemini-3.5-flash-lite" },
+  "open_meteo": { "configured": true, "ok": true, "detail": "reachable" },
+  "active": { "llm": "gemini", "stt": "sarvam", "tts": "sarvam" }
+}
+```
+
+5. **Hear it:** tap the Telugu chip. With Sarvam active the name is spoken by the Bulbul voice even on a laptop with no Telugu system voice.
+
+---
+
+## All parameters (in `.env`)
+
+| Variable | Default | What it does |
+|---|---|---|
+| `SARVAM_API_KEY` | empty | Turns on Sarvam speech-to-text and text-to-speech |
+| `SARVAM_STT_MODEL` | `saaras:v4` | Speech-to-text model (`saaras:v3` is legacy) |
+| `SARVAM_STT_MODE` | `transcribe` | `transcribe` native script · `codemix` keeps English words in Latin · `verbatim` · `translit` |
+| `SARVAM_TTS_MODEL` | `bulbul:v4-flash` | Voice model (`bulbul:v3` also works) |
+| `SARVAM_SPEAKER_TE` / `_HI` / `_TA` | `kavitha_te_conversation` / `simran_hi_conversation` / `vijay_ta_narration` | Voice persona per language. Names are tied to the model: for `bulbul:v3` use plain names such as `priya`, `kavitha`, `shubh` |
+| `GEMINI_API_KEY` | empty | Turns on the Gemini LLM features |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | If a model is retired the app automatically tries `gemini-3.8-flash`, then `gemini-2.5-flash-lite` |
+| `ANTHROPIC_API_KEY` | empty | Turns on the Claude LLM features |
+| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Claude model |
+| `LLM_PROVIDER` | `auto` | `auto` = Gemini if set, else Claude · `gemini` · `anthropic` |
+| `DEFAULT_LAT`, `DEFAULT_LON` | `17.97`, `79.59` | Weather location when the phone denies location (Warangal) |
+
+Model names change often. If a check says "model not found", look up the current name in the provider's docs and set it in `.env`.
+
+## How the app behaves with keys
+
+* **Speech recognition:** with a Sarvam key the app records with the microphone, detects silence itself (1.5 s), sends the audio to the API and gets the text plus the detected language. If Sarvam fails, it falls back to the browser engine for that turn.
+* **Voice:** every spoken line goes to Bulbul; if the call fails it falls back to the browser voice. The 🐢 *Slower* button sends `pace=0.75`.
+* **Language detection:** if a farmer speaks Hindi while Telugu is selected, the screen switches to Hindi. A language we do not support (for example Kannada) gets a polite "Telugu, Hindi, Tamil or an officer" reply.
+* **LLM:** extra fields found by the LLM are merged only if they are in our canonical vocabulary. The decision trace shows "LLM extraction: added …".
+* **Officer replies:** with an LLM key the officer can write in any language and it is translated into the farmer's language; without one the officer picks the reply language.
+
+## Troubleshooting
+
+| Symptom | Likely cause and fix |
+|---|---|
+| Footer still says `STT: browser` | Key not read. Check the file is named exactly `.env` (not `.env.txt`) in the same folder as `docker-compose.yml`, then `docker compose up -d --force-recreate api` |
+| ❌ `HTTP 401` or `403` | Wrong or revoked key, or the key has no access to that product. Create a new key |
+| ❌ `HTTP 429` | Out of quota or rate-limited. Wait, or add credit |
+| ❌ Sarvam TTS `HTTP 400` with a list of speakers | Speaker does not match the model. Set `SARVAM_SPEAKER_*` to a name valid for your `SARVAM_TTS_MODEL` (the app already retries with `bulbul:v3` + `priya`) |
+| ❌ Gemini `model not found` | Model retired. Set `GEMINI_MODEL` to a current one from <https://aistudio.google.com/docs/models> |
+| ❌ `network: ConnectError` | The container cannot reach the internet (proxy or firewall) |
+| Voice works but no Telugu voice on a laptop | Expected without a Sarvam key: desktop Chrome often has no Telugu voice. Add the Sarvam key, or use an Android phone |
+| Mic not asking for permission | Browsers allow the mic only on `localhost` or HTTPS. Use <http://localhost:8080> or an HTTPS deploy |
+
+## Costs and risks (also in the deck)
+
+Sarvam bills per usage and Gemini/Claude per token; check each provider's current pricing page before a launch. A key that runs out of credit never breaks the app: it silently falls back to the free browser engines.

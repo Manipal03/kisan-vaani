@@ -99,7 +99,7 @@ Every failure path is built and demoable:
 * **Frontend:** React + Vite + TypeScript + Tailwind, mobile-first, served by nginx. Voice-first UI, IndexedDB offline queue.
 * **Backend:** Python FastAPI, SQLite (escalations and photos in a Docker volume).
 * **Keyless by default:** browser Web Speech for speech to text, browser `speechSynthesis` for text to speech, rule-based extractor with a Telugu/Hindi/Tamil/English/romanised synonym map, KB scoring (0.3 crop + 0.5 symptoms + 0.2 plant part, with a general any-crop tier), Open-Meteo for rain. `docker compose up` needs no keys.
-* **Optional upgrades:** Sarvam Saarika and Bulbul for Indian-language speech; Gemini or Claude for field extraction, officer-reply translation and photo notes. The LLM may only pick from our canonical terms; all advice text comes from the KB.
+* **Optional upgrades:** Sarvam Saaras and Bulbul for Indian-language speech; Gemini or Claude for field extraction, officer-reply translation and photo notes. The LLM may only pick from our canonical terms; all advice text comes from the KB.
 * **Every provider sits behind one small function**, so any can be swapped. `/api/health` reports which providers are active and the UI footer shows it.
 
 (Insert the Mermaid diagram from the README as an image.)
@@ -110,9 +110,9 @@ Every failure path is built and demoable:
 
 | Dependency | Cost | Availability risk | Fallback in the app |
 |---|---|---|---|
-| Browser Web Speech API (STT) | Free | Chrome-centric, needs a network connection (audio goes to the vendor's servers), quality varies by dialect | Sarvam Saarika if key set; **Demo mode** and the officer path if the browser has no speech recognition |
+| Browser Web Speech API (STT) | Free | Chrome-centric, needs a network connection (audio goes to the vendor's servers), quality varies by dialect | Sarvam Saaras if key set; **Demo mode** and the officer path if the browser has no speech recognition |
 | Browser `speechSynthesis` (TTS) | Free | Telugu and Tamil voices often missing on desktop, usually present on Android | Sarvam Bulbul if key set; otherwise reply text is shown with a "voice not available" note |
-| Sarvam Saarika / Bulbul (optional) | Paid, per audio minute or characters `[VERIFY current pricing]` | Third-party uptime and rate limits; strong Indian-language quality | Auto-fallback to the browser engines on any error |
+| Sarvam Saaras / Bulbul (optional) | Paid, per audio minute or characters `[VERIFY current pricing]` | Third-party uptime and rate limits; strong Indian-language quality | Auto-fallback to the browser engines on any error |
 | Gemini / Claude (optional) | Per-token `[VERIFY current pricing]` | Rate limits, model deprecations, latency | Rules-based extractor and KB (the default); officer replies typed in the farmer's language |
 | Open-Meteo | Free for non-commercial use; commercial plan needed at scale `[VERIFY terms]` | Outage or blocked network | Reply uses only what the farmer said about rain; no crash |
 | Wispr Flow (officer side) | Subscription per officer seat `[VERIFY pricing]` | Desktop/OS dependency | It is OS-level dictation into a normal textarea, so officers can also just type |

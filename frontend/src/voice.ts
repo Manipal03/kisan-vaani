@@ -120,14 +120,13 @@ async function speakSarvam(text: string, lang: SpeakLang, rate: number): Promise
   const res = await apiFetch("/api/tts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, lang: BCP[lang] }),
+    body: JSON.stringify({ text, lang: BCP[lang], pace: rate }),
   });
   if (!res.ok) throw new Error("tts " + res.status);
   const data = await res.json();
   return new Promise((resolve, reject) => {
     const a = new Audio(`data:${data.mime || "audio/wav"};base64,${data.audio}`);
     audioEl = a;
-    a.playbackRate = rate;
     cancelCurrent = () => {
       a.pause();
       resolve("cancelled");

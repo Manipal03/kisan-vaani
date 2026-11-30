@@ -35,7 +35,18 @@ def health():
         "keys": keys,
         "kb": "demo data",
         "kb_entries": len(u.KB),
+        "models": {  # which exact models are configured (never the keys)
+            "stt": providers.settings()["sarvam_stt_model"] if keys["sarvam"] else "browser Web Speech API",
+            "tts": providers.settings()["sarvam_tts_model"] if keys["sarvam"] else "browser speechSynthesis",
+            "llm": {"gemini": providers.settings()["gemini_model"], "claude": providers.settings()["anthropic_model"]}.get(llm, "none"),
+        },
     }
+
+
+@app.get("/api/providers/check")
+def providers_check():
+    """Live-test every configured key (one tiny call each) so setup problems show up before a demo."""
+    return providers.check_providers()
 
 
 class UnderstandIn(BaseModel):
@@ -63,13 +74,14 @@ async def stt(audio: UploadFile = File(...), lang: str = Form("")):
 class TtsIn(BaseModel):
     text: str
     lang: str = "te-IN"
+    pace: float = 1.0
 
 
 @app.post("/api/tts")
 def tts(body: TtsIn):
     if not os.getenv("SARVAM_API_KEY"):
         raise HTTPException(501, "SARVAM_API_KEY not set: the browser voice is used instead")
-    out = providers.sarvam_tts(body.text, body.lang)
+    out = providers.sarvam_tts(body.text, body.lang, body.pace)
     if not out:
         raise HTTPException(502, "Sarvam text-to-speech failed")
     return out

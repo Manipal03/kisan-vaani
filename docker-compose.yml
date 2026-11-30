@@ -5,8 +5,17 @@ services:
     build: ./backend
     environment:
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_STT_MODEL: ${SARVAM_STT_MODEL:-saaras:v4}
+      SARVAM_STT_MODE: ${SARVAM_STT_MODE:-transcribe}
+      SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-bulbul:v4-flash}
+      SARVAM_SPEAKER_TE: ${SARVAM_SPEAKER_TE:-kavitha_te_conversation}
+      SARVAM_SPEAKER_HI: ${SARVAM_SPEAKER_HI:-simran_hi_conversation}
+      SARVAM_SPEAKER_TA: ${SARVAM_SPEAKER_TA:-vijay_ta_narration}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
       DEFAULT_LAT: ${DEFAULT_LAT:-17.97}
       DEFAULT_LON: ${DEFAULT_LON:-79.59}
       DATA_DIR: /data

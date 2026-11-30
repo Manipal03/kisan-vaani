@@ -49,5 +49,6 @@ export interface Health {
   llm: "none" | "gemini" | "claude";
   keys: { sarvam: boolean; gemini: boolean; anthropic: boolean };
   kb: string;
+  models?: { stt: string; tts: string; llm: string };
   kb_entries: number;
 }
