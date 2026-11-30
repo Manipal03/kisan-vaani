@@ -65,6 +65,7 @@ If a feature needs a key that is not set, the footer shows **"key not set"** and
 | Variable | Enables | If empty |
 |---|---|---|
 | `SARVAM_API_KEY` | Sarvam Saaras speech-to-text (`saaras:v4`) + Bulbul text-to-speech (`bulbul:v4-flash`). Tunable: `SARVAM_STT_MODEL`, `SARVAM_STT_MODE`, `SARVAM_TTS_MODEL`, `SARVAM_SPEAKER_TE/HI/TA` | Browser STT/TTS |
+| `GROQ_API_KEY` | Same LLM features through Groq's free tier (`GROQ_MODEL`, default `openai/gpt-oss-120b`; `GROQ_VISION_MODEL` for photo notes) | Rules only |
 | `GEMINI_API_KEY` | LLM field extraction, officer-reply translation, photo note (`GEMINI_MODEL`, default `gemini-3.5-flash-lite`, with automatic fallbacks if a model is retired) | Rules only; "translation key not set" on `/officer` |
 | `ANTHROPIC_API_KEY` | Same as Gemini, used if no Gemini key (`ANTHROPIC_MODEL`, `LLM_PROVIDER` to force one) | Same |
 | `DEFAULT_LAT` / `DEFAULT_LON` | Fallback location when geolocation is denied (default Warangal 17.97, 79.59) | Warangal |

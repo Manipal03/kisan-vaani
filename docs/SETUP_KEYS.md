@@ -5,9 +5,9 @@ Kisan Vaani **works without any key**. Add keys only to upgrade it:
 | Key | What it upgrades | Without it |
 |---|---|---|
 | `SARVAM_API_KEY` | Natural Telugu / Hindi / Tamil **voice** (text to speech) and **speech recognition** with automatic language detection | Browser voices and browser speech recognition |
-| `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` | Understands messy or code-mixed sentences, **translates the officer's reply** into the farmer's language, adds a one-line **photo note** for the officer | Rules engine, officer picks the reply language |
+| `GEMINI_API_KEY`, `GROQ_API_KEY` **or** `ANTHROPIC_API_KEY` (one is enough) | Understands messy or code-mixed sentences, **translates the officer's reply** into the farmer's language, adds a one-line **photo note** for the officer | Rules engine, officer picks the reply language |
 
-You can set any one, two or all three. The LLM never writes advice: it only picks crop and symptom terms from our vocabulary, and every answer still comes from `backend/data/kb.json`.
+You can set any combination; for the LLM, **one** of Gemini, Groq or Claude is enough. The LLM never writes advice: it only picks crop and symptom terms from our vocabulary, and every answer still comes from `backend/data/kb.json`.
 
 > 🔒 **Keys are secrets.** Put them only in your local `.env` file (already in `.gitignore`). Never paste them into chats, screenshots, issues or the video. If one leaks, delete it in the provider's console and make a new one.
 
@@ -18,7 +18,13 @@ You can set any one, two or all three. The LLM never writes advice: it only pick
 **Sarvam AI** (Indian-language speech)
 1. Open the Sarvam docs at <https://docs.sarvam.ai> and sign in to the Sarvam dashboard from there.
 2. Create an **API key** and copy it. Sarvam authenticates with the header `api-subscription-key`.
-3. New accounts normally get some free credits; check the dashboard for your balance. Speech is billed per usage.
+3. **Sarvam is not free forever.** New accounts get free credits (the docs say ₹100, the pricing page still says ₹1,000, so check your dashboard). Credits do not expire. After that it is pay-per-use: about ₹30 per hour of speech recognition and roughly ₹10 to ₹30 per 10,000 characters of voice. A typical answered question costs about ₹1, so ₹100 covers on the order of 100 questions. When credits run out the API returns HTTP 402 and Kisan Vaani silently falls back to the free browser voice.
+
+**Groq** (LLM, free tier, works instead of Gemini)
+1. Open the Groq console: <https://console.groq.com/keys> and sign in.
+2. **Create API Key** and copy it.
+3. The app uses `openai/gpt-oss-120b` (falls back to `openai/gpt-oss-20b`). Groq retired its Llama models on the free tier in 2026, so those names no longer work. Photo notes need an image model; Groq's is `qwen/qwen3.8-27b` (a *preview* model), set with `GROQ_VISION_MODEL`.
+4. Honest caveat: Groq's docs do not state Telugu, Hindi or Tamil quality for these models. Use the officer-translation test below with a real Telugu sentence before relying on it. Free-tier limits are modest (check <https://console.groq.com/settings/limits>), which is fine for a demo.
 
 **Google Gemini** (LLM, free tier available)
 1. Open Google AI Studio: <https://aistudio.google.com/apikey> and sign in.
@@ -31,20 +37,22 @@ You can set any one, two or all three. The LLM never writes advice: it only pick
 
 ## Step 2. Put them in `.env`
 
-In the project folder (next to `docker-compose.yml`):
+`.env` is a **file** (not a folder) in the project root, next to `docker-compose.yml`. It is already created for you with empty values and is ignored by git. If you ever need to recreate it:
 
 ```powershell
 Copy-Item .env.example .env
 notepad .env
 ```
 
-Fill in only the keys you have. Everything else already has a good default:
+Paste each key right after the `=` with no spaces and no quotes. The three lines that matter:
 
 ```ini
-SARVAM_API_KEY=your-sarvam-key
-GEMINI_API_KEY=your-gemini-key
-# ANTHROPIC_API_KEY=your-anthropic-key   (optional, used if no Gemini key)
+SARVAM_API_KEY=paste-your-sarvam-key-here
+GROQ_API_KEY=paste-your-groq-key-here
+GEMINI_API_KEY=
 ```
+
+Leave `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` empty if you use Groq. Everything else already has a good default; do not change it unless the key checker tells you a model name is gone.
 
 ## Step 3. Restart so the app picks them up
 
@@ -93,9 +101,12 @@ Typical result with all keys working:
 | `SARVAM_SPEAKER_TE` / `_HI` / `_TA` | `kavitha_te_conversation` / `simran_hi_conversation` / `vijay_ta_narration` | Voice persona per language. Names are tied to the model: for `bulbul:v3` use plain names such as `priya`, `kavitha`, `shubh` |
 | `GEMINI_API_KEY` | empty | Turns on the Gemini LLM features |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | If a model is retired the app automatically tries `gemini-3.8-flash`, then `gemini-2.5-flash-lite` |
+| `GROQ_API_KEY` | empty | Turns on the Groq LLM features |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Text model (fallbacks: `openai/gpt-oss-20b`) |
+| `GROQ_VISION_MODEL` | `qwen/qwen3.8-27b` | Image model for photo notes (preview) |
 | `ANTHROPIC_API_KEY` | empty | Turns on the Claude LLM features |
 | `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Claude model |
-| `LLM_PROVIDER` | `auto` | `auto` = Gemini if set, else Claude · `gemini` · `anthropic` |
+| `LLM_PROVIDER` | `auto` | `auto` = first key set (Gemini, then Groq, then Claude) · `gemini` · `groq` · `anthropic` |
 | `DEFAULT_LAT`, `DEFAULT_LON` | `17.97`, `79.59` | Weather location when the phone denies location (Warangal) |
 
 Model names change often. If a check says "model not found", look up the current name in the provider's docs and set it in `.env`.
@@ -114,7 +125,8 @@ Model names change often. If a check says "model not found", look up the current
 |---|---|
 | Footer still says `STT: browser` | Key not read. Check the file is named exactly `.env` (not `.env.txt`) in the same folder as `docker-compose.yml`, then `docker compose up -d --force-recreate api` |
 | ❌ `HTTP 401` or `403` | Wrong or revoked key, or the key has no access to that product. Create a new key |
-| ❌ `HTTP 429` | Out of quota or rate-limited. Wait, or add credit |
+| ❌ `HTTP 429` | Rate-limited (Groq and Gemini free tiers are small). Wait a minute and retry |
+| ❌ Sarvam `HTTP 402` | Out of Sarvam credits. Add credit in the dashboard; until then the browser voice is used |
 | ❌ Sarvam TTS `HTTP 400` with a list of speakers | Speaker does not match the model. Set `SARVAM_SPEAKER_*` to a name valid for your `SARVAM_TTS_MODEL` (the app already retries with `bulbul:v3` + `priya`) |
 | ❌ Gemini `model not found` | Model retired. Set `GEMINI_MODEL` to a current one from <https://aistudio.google.com/docs/models> |
 | ❌ `network: ConnectError` | The container cannot reach the internet (proxy or firewall) |

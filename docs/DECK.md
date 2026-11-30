@@ -58,7 +58,7 @@ Speak your crop problem in **Telugu, Hindi or Tamil** and hear a short spoken an
 * **Knowledge base:** 27 demo entries (20 crop-specific and 7 any-crop), with every fixed spoken line pre-written in Telugu, Hindi and Tamil.
 * **Officer desk (/officer):** urgent cases first, extracted fields and decision trace, photo, map link, one-tap quick replies in the farmer's language, and replies voice-typed with Wispr Flow. The farmer's phone polls every 5 s and plays the reply.
 * **Failure paths:** noise, misheard, dialect word, silence, off-topic, weak network (offline queue), unsupported language or crop. All are demoable in one tap.
-* **Runs with zero keys:** browser speech recognition and voices, a rules engine, Open-Meteo weather. Optional Sarvam voice and Gemini or Claude keys upgrade it. A built-in key checker tests them.
+* **Runs with zero keys:** browser speech recognition and voices, a rules engine, Open-Meteo weather. Optional Sarvam voice and a Gemini, Groq or Claude key upgrade it. A built-in key checker tests them.
 
 ---
 
@@ -93,7 +93,7 @@ Three one-tap demo scenarios run the real pipeline for judges without a micropho
 * **Frontend:** React, Vite, TypeScript and Tailwind, mobile-first, served by nginx. A voice layer wraps the browser speech APIs. IndexedDB holds the offline queue. A service worker makes it installable.
 * **Backend:** Python FastAPI with SQLite (escalations and photos in a Docker volume). One endpoint turns a transcript plus confidence into a decision: retry, confirm, ask, answer or escalate.
 * **Understanding without keys:** a synonym map covering Telugu, Hindi, Tamil, English and romanised words feeds a rule-based extractor. Knowledge-base scoring is 0.3 crop + 0.5 symptom overlap + 0.2 plant part. An answer needs a score of at least 0.6, otherwise it escalates.
-* **Optional upgrades:** Sarvam Saaras speech-to-text and Bulbul text-to-speech, and Gemini or Claude for field extraction, translating officer replies and photo notes. The LLM may only choose from our vocabulary. All advice text comes from the knowledge base.
+* **Optional upgrades:** Sarvam Saaras speech-to-text and Bulbul text-to-speech, and Gemini, Groq or Claude (any one) for field extraction, translating officer replies and photo notes. The LLM may only choose from our vocabulary. All advice text comes from the knowledge base.
 * **Weather:** Open-Meteo, no key. If location is denied the app uses Warangal.
 * **Replaceable providers:** every third party sits behind one small function, so any can be swapped without touching the logic. `/api/health` reports which providers are active and the screen footer shows it.
 * **Deployment:** `docker compose up` starts two services (web on 8080, api on 8000). An optional single-container image supports one-click hosting.
@@ -132,7 +132,7 @@ Three one-tap demo scenarios run the real pipeline for judges without a micropho
 * **Browser Web Speech API (speech to text).** Cost: free. Risk: Chrome-centric, needs a network connection, quality varies by dialect. Fallback: Sarvam Saaras when a key is set; demo mode and the officer path when a browser has no speech recognition.
 * **Browser speechSynthesis (text to speech).** Cost: free. Risk: Telugu and Tamil voices are often missing on desktop and present on Android. Fallback: Sarvam Bulbul when a key is set; otherwise the reply is shown as text with a "voice not available" note.
 * **Sarvam Saaras and Bulbul (optional).** Cost: about ₹30 per audio hour and ₹10 to ₹30 per 10,000 characters. Risk: vendor uptime, rate limits and model renames (Saarika is already legacy). Fallback: automatic fall back to the browser engines on any error; model names are configurable.
-* **Gemini or Claude (optional).** Cost: per token. Risk: rate limits and model retirement (Gemini 2.5 Flash is scheduled to shut down on 1 Dec 2026). Fallback: the rules engine is the default; the app tries newer Gemini model names automatically.
+* **Gemini, Groq or Claude (optional, any one).** Cost: per token; Groq and Gemini have free tiers; gpt-oss-120b on Groq lists $0.15 input and $0.60 output per million tokens. Risk: rate limits and model retirement (Gemini 2.5 Flash is scheduled to shut down on 1 Dec 2026; Groq retired its Llama models for free users in 2026). Fallback: the rules engine is the default; the app tries newer model names automatically.
 * **Open-Meteo (weather).** Cost: free for non-commercial use under 10,000 calls a day; commercial plans start at roughly $29 a month for 1 million calls. [Open-Meteo terms and pricing] Risk: outage or a blocked network. Fallback: the reply uses only what the farmer said about rain.
 * **Wispr Flow (officer side only).** Cost: Pro is $15 per user per month, or $12 per month billed yearly. [wisprflow.ai pricing] Risk: needs a desktop and a subscription. Fallback: it is OS-level dictation into a normal text box, so officers can simply type.
 * **Hosting (optional live link).** Cost: free tier for a demo, paid for always-on. Risk: cold starts and an ephemeral disk on free tiers. Fallback: `docker compose up` runs anywhere; move SQLite to a managed database for production.

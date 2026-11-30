@@ -23,7 +23,8 @@ app = FastAPI(title="Kisan Vaani API", lifespan=lifespan)
 
 @app.get("/api/health")
 def health():
-    keys = {"sarvam": bool(os.getenv("SARVAM_API_KEY")), "gemini": bool(os.getenv("GEMINI_API_KEY")), "anthropic": bool(os.getenv("ANTHROPIC_API_KEY"))}
+    keys = {"sarvam": bool(os.getenv("SARVAM_API_KEY")), "gemini": bool(os.getenv("GEMINI_API_KEY")),
+            "groq": bool(os.getenv("GROQ_API_KEY")), "anthropic": bool(os.getenv("ANTHROPIC_API_KEY"))}
     llm = providers.llm_name() or "none"
     return {
         "status": "ok",
@@ -38,7 +39,8 @@ def health():
         "models": {  # which exact models are configured (never the keys)
             "stt": providers.settings()["sarvam_stt_model"] if keys["sarvam"] else "browser Web Speech API",
             "tts": providers.settings()["sarvam_tts_model"] if keys["sarvam"] else "browser speechSynthesis",
-            "llm": {"gemini": providers.settings()["gemini_model"], "claude": providers.settings()["anthropic_model"]}.get(llm, "none"),
+            "llm": {"gemini": providers.settings()["gemini_model"], "groq": providers.settings()["groq_model"],
+                    "claude": providers.settings()["anthropic_model"]}.get(llm, "none"),
         },
     }
 

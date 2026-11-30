@@ -63,6 +63,8 @@ def settings() -> dict:
         "sarvam_speaker_hi": _env("SARVAM_SPEAKER_HI", "simran_hi_conversation"),
         "sarvam_speaker_ta": _env("SARVAM_SPEAKER_TA", "vijay_ta_narration"),
         "gemini_model": _env("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        "groq_model": _env("GROQ_MODEL", "openai/gpt-oss-120b"),
+        "groq_vision_model": _env("GROQ_VISION_MODEL", "qwen/qwen3.8-27b"),
         "anthropic_model": _env("ANTHROPIC_MODEL", "claude-haiku-5-5"),
         "llm_provider": _env("LLM_PROVIDER", "auto"),
     }
@@ -82,15 +84,14 @@ _gemini_working: dict = {}
 def llm_name():
     """Which LLM is active: 'gemini', 'claude' or None. LLM_PROVIDER=gemini|anthropic forces one; auto tries Gemini first."""
     pref = settings()["llm_provider"].lower()
-    g, a = bool(os.getenv("GEMINI_API_KEY")), bool(os.getenv("ANTHROPIC_API_KEY"))
-    if pref in ("anthropic", "claude") and a:
-        return "claude"
-    if pref == "gemini" and g:
-        return "gemini"
-    if g:
-        return "gemini"
-    if a:
-        return "claude"
+    pref = "claude" if pref == "anthropic" else pref
+    have = {"gemini": bool(os.getenv("GEMINI_API_KEY")), "groq": bool(os.getenv("GROQ_API_KEY")),
+            "claude": bool(os.getenv("ANTHROPIC_API_KEY"))}
+    if have.get(pref):
+        return pref
+    for name in ("gemini", "groq", "claude"):  # auto: first key that is set
+        if have[name]:
+            return name
     return None
 
 
@@ -127,6 +128,52 @@ def _gemini(prompt: str, image: bytes | None = None, want_json: bool = False):
     return None, last
 
 
+_groq_working: dict = {}
+
+
+def _groq(prompt: str, image: bytes | None = None, want_json: bool = False):
+    """Groq's OpenAI-compatible API. Returns (text, error). Retired model IDs fall through to the next one."""
+    key = os.getenv("GROQ_API_KEY", "")
+    s = settings()
+    if image:  # only vision models accept images; Groq's is a preview model, so it is configurable
+        models = [s["groq_vision_model"]]
+        content: object = [{"type": "text", "text": prompt},
+                           {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(image).decode()}}]
+    else:
+        models = []
+        for m in [_groq_working.get("m"), s["groq_model"], "openai/gpt-oss-120b", "openai/gpt-oss-20b"]:
+            if m and m not in models:
+                models.append(m)
+        content = prompt
+    last = "no model tried"
+    for m in models:
+        body: dict = {"model": m, "messages": [{"role": "user", "content": content}], "temperature": 0, "max_completion_tokens": 1500}
+        if want_json:
+            body["response_format"] = {"type": "json_object"}
+        variants = [dict(body, reasoning_effort="low"), body] if m.startswith("openai/gpt-oss") else [body]
+        for b in variants:  # gpt-oss accepts reasoning_effort; if a model rejects it, retry without
+            try:
+                r = httpx.post("https://api.groq.com/openai/v1/chat/completions", headers={"Authorization": f"Bearer {key}"}, json=b, timeout=25.0)
+            except Exception as e:
+                return None, f"network: {type(e).__name__}"
+            if r.status_code == 200:
+                try:
+                    text = r.json()["choices"][0]["message"]["content"]
+                except Exception:
+                    text = None
+                if text:
+                    _groq_working["m"] = m
+                    return text, None
+                last = f"{m}: empty answer"
+                break
+            last = f"{m}: {_err(r)}"
+            if r.status_code in (401, 403, 429):
+                return None, last
+            if r.status_code != 400:
+                break
+    return None, last
+
+
 def _claude(prompt: str, image: bytes | None = None):
     key = os.getenv("ANTHROPIC_API_KEY", "")
     content: list = [{"type": "text", "text": prompt}]
@@ -153,6 +200,8 @@ def _llm_call(prompt: str, image: bytes | None = None, want_json: bool = False) 
     name = llm_name()
     if name == "gemini":
         return _gemini(prompt, image, want_json)[0]
+    if name == "groq":
+        return _groq(prompt, image, want_json)[0]
     if name == "claude":
         return _claude(prompt, image)[0]
     return None
@@ -316,6 +365,10 @@ def check_providers() -> dict:
         text, err = _gemini("Reply with the single word OK.")
         return bool(text), (err or f"answered with {_gemini_working.get('m', s['gemini_model'])}")
 
+    def groq_test():
+        text, err = _groq("Reply with the single word OK.")
+        return bool(text), (err or f"answered with {_groq_working.get('m', s['groq_model'])}")
+
     def claude_test():
         text, err = _claude("Reply with the single word OK.")
         return bool(text), (err or "key accepted, model reachable")
@@ -324,6 +377,7 @@ def check_providers() -> dict:
     out["sarvam_stt"] = row(sarvam, sarvam_stt_test, s["sarvam_stt_model"], "SARVAM_API_KEY not set: browser speech recognition is used")
     out["sarvam_tts"] = row(sarvam, sarvam_tts_test, s["sarvam_tts_model"], "SARVAM_API_KEY not set: browser voices are used")
     out["gemini"] = row(bool(os.getenv("GEMINI_API_KEY")), gemini_test, s["gemini_model"], "GEMINI_API_KEY not set")
+    out["groq"] = row(bool(os.getenv("GROQ_API_KEY")), groq_test, s["groq_model"], "GROQ_API_KEY not set")
     out["anthropic"] = row(bool(os.getenv("ANTHROPIC_API_KEY")), claude_test, s["anthropic_model"], "ANTHROPIC_API_KEY not set")
     w = get_weather(DEFAULT_LAT, DEFAULT_LON)
     out["open_meteo"] = {"configured": True, "ok": w["ok"], "model": "forecast", "detail": "reachable" if w["ok"] else w.get("error", "unreachable")}

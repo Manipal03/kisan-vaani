@@ -44,10 +44,10 @@ export interface Health {
   status: string;
   stt: "browser" | "sarvam";
   tts: "browser" | "sarvam";
-  understanding: "rules" | "rules+gemini" | "rules+claude";
+  understanding: string;
   weather: string;
-  llm: "none" | "gemini" | "claude";
-  keys: { sarvam: boolean; gemini: boolean; anthropic: boolean };
+  llm: "none" | "gemini" | "groq" | "claude";
+  keys: { sarvam: boolean; gemini: boolean; groq?: boolean; anthropic: boolean };
   kb: string;
   models?: { stt: string; tts: string; llm: string };
   kb_entries: number;
