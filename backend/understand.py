@@ -318,6 +318,7 @@ def understand(req: dict) -> dict:
         if noise_fails == 1:
             trace.append({"step": "Decision", "detail": "Confidence < 0.7: too noisy. Ask to retry (attempt 1)."})
             return result("retry", "noise_retry")
+        fields_out = merge(prev, extract(transcript)) if transcript else prev  # so the officer can see the crop
         trace.append({"step": "Decision", "detail": "Second noisy attempt. Offer photo-only mode or an extension officer."})
         return result("noise_offer", "noise_second", escalate_reason="noise")
 
