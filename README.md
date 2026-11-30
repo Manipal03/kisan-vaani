@@ -8,6 +8,17 @@ Built for *Build for Bharat, Round 2* · theme: **Livelihoods and small business
 
 > ⚠️ **Demo data, not agronomic advice.** The knowledge base (`backend/data/kb.json`) is a 27-entry demo set (20 crop-specific, 7 general any-crop entries) written from general public extension knowledge. It must be reviewed by an agronomist before real use. The app never outputs pesticide names, doses or mixing ratios.
 
+## Pages
+
+| Page | What it is |
+|---|---|
+| `/` Ask | The voice screen: big microphone, 4 languages (Telugu, Hindi, Tamil, English), photo, reply card, diary, 🎬 Demo |
+| `/crops` Crop library | All 27 problems by crop, searchable, in 4 languages, with a 🔊 button to hear each one |
+| `/weather` Field weather | Rain for the past 3 and next 3 days at the farmer's location (Warangal by default) with a plain-language note |
+| `/about` About | Landing page: problem, how it works, safety, FAQ, and the **Scaler × Wispr Flow** section with buttons (Try the live demo, Get Wispr Flow, View on GitHub, Request a pilot) |
+| `/status` System status | Which providers are live, knowledge-base stats, escalation counts, and a live key test |
+| `/officer` Officer desk | Cases ranked by urgency, extracted fields, quick replies, voice-typed replies |
+
 ## For the judges: how this maps to the criteria
 
 | Criterion | Where to look |
@@ -27,6 +38,7 @@ Built for *Build for Bharat, Round 2* · theme: **Livelihoods and small business
 * **A human in the loop who also never types.** The officer desk ranks urgent cases first, offers one-tap quick replies in the farmer's language, and takes voice-typed replies (Wispr Flow).
 * **Made for bad networks.** Installable web app whose shell works offline, an IndexedDB queue that sends and speaks the answer when the network returns, and a private on-phone **diary** of past problems and advice.
 * **Works for any crop.** 7 crops with specific advice, 11 more with general advice.
+* **Photo understanding.** With a Gemini, Groq or Claude key, a crop photo is read by a vision model and feeds the same knowledge-base match as speech.
 
 ## The problem
 

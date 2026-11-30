@@ -7,6 +7,7 @@ import {
 import { Health, NetworkError, getJson, isOnline, net, postForm, postJson } from "./api";
 import { QueueItem, queueAdd, queueAll, queueDelete } from "./offline";
 import { Demo, MAIN_DEMOS, MORE_DEMOS } from "./demos";
+import { BottomNav } from "./nav";
 
 const P = prompts as any;
 const line = (key: string, lang: SpeakLang): string => P[key]?.[lang] ?? P[key]?.en ?? "";
@@ -131,6 +132,11 @@ export default function Farmer() {
     setLangState(l);
     try { localStorage.setItem("kv-lang", l); } catch { /* ignore */ }
   };
+
+  // opened from the About page's "Try the live demo" button
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("demo")) setDemoOpen(true);
+  }, []);
 
   // ------------------------------------------------------------------ health + voices
   useEffect(() => {
@@ -691,7 +697,7 @@ export default function Farmer() {
   const pct = card?.score != null ? Math.round(card.score * 100) : null;
 
   return (
-    <div className="mx-auto flex min-h-full max-w-md flex-col">
+    <div className="mx-auto flex min-h-full max-w-md flex-col pb-20">
       {(!online || offlineSim) && (
         <div className="bg-red-700 px-3 py-2 text-center text-base font-bold text-white">
           📴 {offlineSim ? "Offline (simulated)" : "Offline"}{queued > 0 ? ` · ${queued} ${ui("saved_offline", L)}` : ""}
@@ -988,6 +994,7 @@ export default function Farmer() {
         </details>
       </footer>
 
+      <BottomNav lang={L} />
       {demoOpen && <DemoSheet onClose={() => setDemoOpen(false)} onRun={runDemo} />}
       {diaryOpen && <DiarySheet items={diary} lang={L} onClose={() => setDiaryOpen(false)} onOpen={openDiaryEntry} onClear={() => { try { localStorage.removeItem("kv-diary"); } catch { /* ignore */ } setDiary([]); }} />}
     </div>

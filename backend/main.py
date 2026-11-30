@@ -45,6 +45,29 @@ def health():
     }
 
 
+@app.get("/api/kb")
+def kb_list():
+    """The whole demo knowledge base, for the Crop library page. Advice text is exactly what the voice flow speaks."""
+    labels = u.SYN["labels"]
+    entries = []
+    for e in u.KB:
+        entries.append({
+            "id": e["id"], "crop": e["crop"], "generic": bool(e.get("generic")), "source": e["source"],
+            "plant_part": e["plant_part"], "weather_note": e.get("weather_note", ""), "reply": e["reply"],
+            "symptoms": {lang: [labels["symptoms"][t][lang] for t in e["symptoms"] if t in labels["symptoms"]][:5]
+                         for lang in ("en", "te", "hi", "ta")},
+        })
+    return {"entries": entries, "crops": labels["crops"], "note": "Demo data, not agronomic advice. Never contains doses."}
+
+
+@app.get("/api/weather")
+def weather(lat: float | None = None, lon: float | None = None):
+    """Rain for the past 3 and next 3 days at the farmer's location (Warangal if none given)."""
+    use_lat = lat if lat is not None else providers.DEFAULT_LAT
+    use_lon = lon if lon is not None else providers.DEFAULT_LON
+    return {**providers.get_weather(use_lat, use_lon), "lat": use_lat, "lon": use_lon, "is_default": lat is None}
+
+
 @app.get("/api/providers/check")
 def providers_check():
     """Live-test every configured key (one tiny call each) so setup problems show up before a demo."""

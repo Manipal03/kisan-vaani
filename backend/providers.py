@@ -33,14 +33,19 @@ def get_weather(lat: float, lon: float) -> dict:
     try:
         r = httpx.get(
             "https://api.open-meteo.com/v1/forecast",
-            params={"latitude": lat, "longitude": lon, "daily": "precipitation_sum", "past_days": 3,
-                    "forecast_days": 4, "timezone": "auto"},
+            params={"latitude": lat, "longitude": lon, "daily": "precipitation_sum,precipitation_probability_max",
+                    "past_days": 3, "forecast_days": 4, "timezone": "auto"},
             timeout=4.0,
         )
         r.raise_for_status()
-        rain = [x or 0.0 for x in r.json()["daily"]["precipitation_sum"]]
+        daily = r.json()["daily"]
+        rain = [x or 0.0 for x in daily["precipitation_sum"]]
+        probs = daily.get("precipitation_probability_max") or [None] * len(rain)
         # index 0-2 = past 3 days, 3 = today, 4-6 = next 3 days
-        out = {"ok": True, "past_mm": round(sum(rain[0:3]), 1), "next_mm": round(sum(rain[4:7]), 1), "source": "open-meteo"}
+        kinds = ["past", "past", "past", "today", "next", "next", "next"]
+        days = [{"date": d, "mm": round(m, 1), "prob": p, "kind": kinds[i] if i < len(kinds) else "next"}
+                for i, (d, m, p) in enumerate(zip(daily["time"], rain, probs))]
+        out = {"ok": True, "past_mm": round(sum(rain[0:3]), 1), "next_mm": round(sum(rain[4:7]), 1), "days": days, "source": "open-meteo"}
     except Exception as e:  # network blocked, timeout, bad JSON
         out = {"ok": False, "past_mm": None, "next_mm": None, "source": "open-meteo", "error": type(e).__name__}
     _weather_cache[key] = (time.time(), out)
