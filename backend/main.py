@@ -4,7 +4,7 @@ from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 import chat as chat_mod
@@ -200,10 +200,10 @@ def list_escalations():
 
 @app.get("/api/escalations/{esc_id}/photo")
 def escalation_photo(esc_id: int):
-    row = db.get(esc_id)
-    if not row or not row["photo_path"]:
+    data = db.photo_bytes(esc_id)
+    if not data:
         raise HTTPException(404)
-    return FileResponse(row["photo_path"], media_type="image/jpeg")
+    return Response(content=data, media_type="image/jpeg")
 
 
 class ReplyIn(BaseModel):

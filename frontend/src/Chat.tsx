@@ -411,7 +411,7 @@ function FarmSheet({ start, ctx, setCtx, loc, onLocation, onClose, onNote }: { s
   async function handleFile(file?: File) {
     if (!file) return;
     setErr(""); setFound(null);
-    if (file.size > 10 * 1024 * 1024) { setErr("File is larger than 10 MB."); return; }
+    if (file.size > 4 * 1024 * 1024) { setErr("File is larger than 4 MB. Please send a smaller photo or file."); return; }
     setBusy(true);
     try {
       const body = new FormData();
@@ -473,7 +473,7 @@ function FarmSheet({ start, ctx, setCtx, loc, onLocation, onClose, onNote }: { s
             <label className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-green-500 bg-white p-5 text-center active:bg-green-50">
               <span className="text-4xl">{busy ? "⏳" : "📄"}</span>
               <span className="text-lg font-extrabold">{busy ? "Reading with Gemini…" : "Upload a soil report, NDVI file or photo"}</span>
-              <span className="text-sm text-slate-600">Photo, PDF, CSV, JSON or TXT up to 10 MB</span>
+              <span className="text-sm text-slate-600">Photo, PDF, CSV, JSON or TXT up to 4 MB</span>
               <input type="file" className="hidden" accept="image/*,.pdf,.txt,.csv,.json,application/pdf" onChange={(e) => { void handleFile(e.target.files?.[0]); e.target.value = ""; }} />
             </label>
             <div>

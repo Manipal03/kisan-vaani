@@ -68,6 +68,49 @@ def test_chat_without_a_key_is_graceful():
     assert len(fw["entries"]) >= 27
 
 
+def test_redis_backend_with_a_fake_upstash():
+    """On Vercel escalations live in Redis. Same functions, in-memory fake, no network."""
+    import os
+
+    import database as db
+
+    store, lists = {}, {}
+
+    def fake(*a):
+        c = a[0]
+        if c == "INCR":
+            store[a[1]] = int(store.get(a[1], 0)) + 1
+            return store[a[1]]
+        if c == "SET":
+            store[a[1]] = a[2]
+            return "OK"
+        if c == "GET":
+            return store.get(a[1])
+        if c == "RPUSH":
+            lists.setdefault(a[1], []).append(int(a[2]))
+            return len(lists[a[1]])
+        if c == "LRANGE":
+            return list(lists.get(a[1], []))
+        if c == "MGET":
+            return [store.get(k) for k in a[1:]]
+        raise AssertionError("unexpected command " + c)
+
+    old_cmd = db._cmd
+    os.environ["KV_REST_API_URL"], os.environ["KV_REST_API_TOKEN"] = "http://fake", "x"
+    db._cmd = fake
+    try:
+        assert db.using_redis()
+        esc = db.create("dev1", "te", "టమాటా మచ్చలు", "tomato", None, None, "noisy_audio", b"\xff\xd8jpegbytes", None, "{}")
+        assert [r["id"] for r in db.list_all()] == [esc] and db.list_all()[0]["has_photo"]
+        assert db.open_for("dev1") == [esc] and db.photo_bytes(esc) == b"\xff\xd8jpegbytes"
+        db.reply(esc, "I will visit tomorrow", "en", "I will visit tomorrow")
+        assert db.replies_for("dev1")[0]["reply_text"] == "I will visit tomorrow" and db.open_for("dev1") == []
+    finally:
+        db._cmd = old_cmd
+        os.environ.pop("KV_REST_API_URL", None)
+        os.environ.pop("KV_REST_API_TOKEN", None)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

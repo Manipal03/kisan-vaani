@@ -177,7 +177,13 @@ The officer-side reply box is a plain textarea on purpose: officers dictate into
 docker compose run --rm api python -m pytest -q
 ```
 
-## One-click deploy (optional, for the bonus live link)
+## Live link on Vercel (optional bonus)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FManipal03%2Fkisan-vaani)
+
+The repo includes  and , so Vercel serves the frontend as static files and the FastAPI backend as a serverless function. Add an Upstash Redis integration (free) so the officer desk keeps its cases. Step by step: [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md).
+
+## One-click deploy on Render (alternative)
 
 A root `Dockerfile` builds the frontend and serves it from the API in a single container. On Render: **New + → Blueprint →** pick this repo (`render.yaml`). Railway: **New Project → Deploy from GitHub repo**, it picks up the `Dockerfile`. Render and Railway give HTTPS, which the microphone requires. Free tiers sleep when idle and the SQLite file resets on redeploy; fine for a demo.
 
