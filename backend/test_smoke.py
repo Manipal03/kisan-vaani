@@ -18,7 +18,7 @@ def ask(transcript, confidence=0.9, lang="te", context=None):
 
 def test_health():
     d = client.get("/api/health").json()
-    assert d["status"] == "ok" and d["kb_entries"] >= 20 and d["stt"] == "browser"
+    assert d["status"] == "ok" and d["kb_entries"] >= 27 and d["stt"] == "browser"
 
 
 def test_demo1_early_blight():
@@ -43,10 +43,19 @@ def test_followup_and_cap():
     assert ask("my plant has a problem", context={"asked": 3})["action"] == "escalate"
 
 
+def test_any_crop_gets_general_advice():
+    d = ask("बैंगन के पत्तों पर भूरे धब्बे हैं और पत्ते पीले पड़ रहे हैं", lang="hi")
+    assert d["action"] == "answer" and d["reply"]["generic"] and d["reply"]["generic_key"] == "generic_note"
+    d = ask("banana plants are wilting and leaves turning yellow, roots look bad")
+    assert d["action"] == "answer" and d["reply"]["entry_id"] == "any_wilt_yellow"
+    # crop-specific advice still wins when the crop is in the knowledge base
+    assert ask("tomato leaves brown spots yellow rings")["reply"]["entry_id"] == "tomato_early_blight"
+
+
 def test_safety_and_offtopic():
     assert ask("tomato early blight how much ml per litre should I mix")["prompt"] == "dose_safety"
     assert ask("what is the cricket score today")["action"] == "offtopic"
-    assert ask("banana leaves have spots")["action"] == "unsupported_crop"
+    assert ask("coffee leaves have spots")["action"] == "unsupported_crop"
     assert ask("tomato leaves spots, whole field is affected")["prompt"] == "widespread"
 
 

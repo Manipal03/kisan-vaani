@@ -47,6 +47,22 @@ export const MAIN_DEMOS: Demo[] = [
 
 export const MORE_DEMOS: Demo[] = [
   {
+    id: "brinjal",
+    lang: "hi",
+    icon: "🍆",
+    title: "Any crop: brinjal (Hindi)",
+    hint: "No crop-specific entry, so it gives labelled general advice, still with the safety rules.",
+    steps: [say("बैंगन के पत्तों पर भूरे धब्बे हैं और पत्ते पीले पड़ रहे हैं", 0.9)],
+  },
+  {
+    id: "mango",
+    lang: "te",
+    icon: "🥭",
+    title: "Any crop: mango flowers dropping",
+    hint: "Telugu. General advice for flower and young-fruit drop.",
+    steps: [say("మామిడి పూత రాలిపోతోంది", 0.9)],
+  },
+  {
     id: "misheard",
     lang: "te",
     icon: "🗣️",
@@ -97,10 +113,10 @@ export const MORE_DEMOS: Demo[] = [
   {
     id: "crop",
     lang: "ta",
-    icon: "🍌",
-    title: "Unsupported crop (banana)",
+    icon: "☕",
+    title: "Crop I do not know (coffee)",
     hint: "Tamil. Says so kindly and offers the officer.",
-    steps: [say("வாழை இலைகளில் புள்ளிகள் இருக்கின்றன", 0.9)],
+    steps: [say("காபி செடி இலைகளில் புள்ளிகள் இருக்கின்றன", 0.9)],
   },
   {
     id: "language",

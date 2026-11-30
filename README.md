@@ -6,7 +6,7 @@ Built for *Build for Bharat, Round 2* · theme: **Livelihoods and small business
 
 > 📸 Screenshot placeholder: add `docs/screenshot-farmer.png` and `docs/screenshot-officer.png` after your first run.
 
-> ⚠️ **Demo data, not agronomic advice.** The knowledge base (`backend/data/kb.json`) is a 20-entry demo set written from general public extension knowledge. It must be reviewed by an agronomist before real use. The app never outputs pesticide names, doses or mixing ratios.
+> ⚠️ **Demo data, not agronomic advice.** The knowledge base (`backend/data/kb.json`) is a 27-entry demo set (20 crop-specific, 7 general any-crop entries) written from general public extension knowledge. It must be reviewed by an agronomist before real use. The app never outputs pesticide names, doses or mixing ratios.
 
 ## The problem
 
@@ -60,7 +60,7 @@ flowchart LR
   T --> API[POST /api/understand]
   subgraph Backend [FastAPI + SQLite]
     API --> EX[Extractor: synonym map + optional LLM]
-    EX --> KB[(kb.json: 20 demo entries)]
+    EX --> KB[(kb.json: 27 demo entries)]
     KB --> DEC{Decision}
     OM[Open-Meteo rain 3d back / 3d ahead] --> DEC
     DEC -->|score >= 0.6| REPLY[Reply: problem, do today, avoid]
@@ -78,6 +78,7 @@ flowchart LR
 * `frontend/` React + Vite + TypeScript + Tailwind, served by nginx. `Farmer.tsx` is the voice state machine, `voice.ts` wraps STT/TTS/barge-in, `offline.ts` is the IndexedDB queue, `demos.ts` holds the demo scenarios, `i18n/prompts.json` holds **every fixed spoken line** in Telugu (Telangana dialect), Hindi and Tamil.
 * `backend/` FastAPI. `understand.py` is the extractor, KB scoring and decision logic; `providers.py` holds Open-Meteo, Gemini/Claude and Sarvam behind small functions; `database.py` is the SQLite escalations store (Docker volume `kisan-data`).
 * Retrieval score = 0.3·crop match + 0.5·symptom overlap + 0.2·plant-part match, from 0 to 1. Answer if ≥ 0.6, otherwise escalate.
+* **Any crop, not just tomato.** 7 crops have specific entries (tomato, chilli, paddy, cotton, maize, groundnut, pulses). Another 11 (brinjal, okra, onion, potato, banana, sugarcane, wheat, mango, turmeric, coconut, cucumber) are recognised and get **general advice for any crop** (fungal leaf spots, sucking pests, caterpillars, wilting and yellowing, powdery mildew and rust, fruit rot, flower drop), clearly labelled "general advice" in the UI and spoken. Crop-specific entries always win when they fit. Anything the KB cannot match goes to the extension officer.
 
 ### The voice flow
 
@@ -100,7 +101,7 @@ flowchart LR
 | Silence | After 6 s: "I am listening…". After a second silence it stops and shows the mic | Silence |
 | Off-topic | Politely says it only helps with crop problems | Off-topic |
 | Weak network | Saves the request in IndexedDB, says "Saved, will reply when the network returns", sends and speaks the reply when back online. Footer toggle **simulate offline** | Weak network |
-| Unsupported language or crop | Says so kindly, offers Telugu, Hindi, Tamil or the officer | Unsupported ×2 |
+| Unsupported language, or a crop it has never heard of (e.g. coffee) | Says so kindly, offers Telugu, Hindi, Tamil or the officer | Unsupported ×2 |
 | Not sure (score < 0.6), crop unknown, most of the field affected, or a pesticide dose question | "I am not sure" and offers an extension officer; a tap or spoken "yes" creates the escalation. Never gives doses | Dose, Most of field |
 
 ### Officer view (`/officer`)
@@ -115,7 +116,7 @@ No login (it is a prototype). Lists escalations with time, language, transcript,
 4. **Noisy field**. Confidence 0.4 → retry → fail → officer. Open <http://localhost:8080/officer>, reply, and the farmer tab speaks it within 5 s.
 5. **Weak network**. Runs a scenario offline, then untick *simulate offline* in the footer.
 
-Demo scenarios inject a transcript plus a confidence in place of the microphone and then run the **real** pipeline.
+Demo scenarios inject a transcript plus a confidence in place of the microphone and then run the **real** pipeline. **More → any crop** has brinjal (Hindi) and mango (Telugu) to show general advice for crops without a dedicated entry.
 
 ## Built with Wispr Flow
 
@@ -139,7 +140,7 @@ A root `Dockerfile` builds the frontend and serves it from the API in a single c
 
 ## Limitations
 
-* Demo knowledge base (20 entries, 7 crops). Not agronomic advice. Needs expert review and local validation before any real use.
+* Demo knowledge base (27 entries; 7 crops with specific advice, many more with general advice). Not agronomic advice. Needs expert review and local validation before any real use.
 * Browser speech recognition quality varies by device and dialect; Web Speech needs a network connection and is Chrome-centric. Telugu and Tamil TTS voices are often missing on desktop.
 * Sarvam and LLM paths are implemented against their public REST APIs but need your own keys to exercise.
 * Open-Meteo is free for non-commercial use; a commercial launch needs a paid plan or another weather source.

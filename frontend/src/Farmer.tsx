@@ -31,7 +31,7 @@ function yesNo(text: string): "yes" | "no" | null {
 
 interface TraceStep { step: string; detail: string }
 interface Turn { id: number; demo: boolean; steps: TraceStep[] }
-interface Card { problem: string; today: string; avoid: string; safety: string; source: string; entryId: string }
+interface Card { problem: string; today: string; avoid: string; safety: string; source: string; entryId: string; generic: boolean }
 interface Ctx { fields: any; asked: number; noise_fails: number; text: string; confirmed: boolean }
 interface VoiceNote { id: number; text: string; lang: SpeakLang }
 
@@ -313,6 +313,7 @@ export default function Farmer() {
 
   async function applyResult(res: any, my: number) {
     const live = () => my === epoch.current;
+    setPhase("idle"); // thinking is over; say() and startTurn() set the next state
     ctx.current = { fields: res.fields, asked: res.asked, noise_fails: res.noise_fails, text: res.text, confirmed: false };
     if (res.detected_lang && res.detected_lang !== langRef.current) setLang(res.detected_lang);
     setTraces((t) => [...t.slice(-5), { id: ++turnId.current, demo: demoMode.current, steps: res.trace }]);
@@ -366,10 +367,11 @@ export default function Farmer() {
         const rain = r.rain_key ? line(r.rain_key, L) : "";
         const problem = [r.problem, rain].filter(Boolean).join(" ");
         const safety = r.safety_key ? line(r.safety_key, L) : "";
-        setCard({ problem, today: r.today, avoid: r.avoid, safety, source: r.source, entryId: r.entry_id });
+        const generic = r.generic_key ? line(r.generic_key, L) : "";
+        setCard({ problem, today: r.today, avoid: r.avoid, safety, source: r.source, entryId: r.entry_id, generic: !!generic });
         const w = res.weather;
         setWeatherChip(w?.ok ? `🌧 ${w.past_mm} mm ← → ${w.next_mm} mm` : "");
-        lastReply.current = [problem, r.today, r.avoid, safety].filter(Boolean);
+        lastReply.current = [generic, problem, r.today, r.avoid, safety].filter(Boolean);
         expect.current = "after_reply";
         setChoice(null);
         await speakReply(1, my);
@@ -596,153 +598,204 @@ export default function Farmer() {
   const L = lang;
   const listening = phase === "listening";
   const thinking = phase === "thinking";
+  const speaking = phase === "speaking";
   const sttOk = browserSttSupported() || providers.stt === "sarvam";
+  const stateLabel = listening ? ui("listening", L) : thinking ? ui("thinking", L) : speaking ? "🔊" : ui("tap_to_speak", L);
+  const empty = !transcript && !spoken && !card;
 
   return (
-    <div className="mx-auto flex min-h-full max-w-md flex-col gap-3 px-3 pb-6 pt-3">
+    <div className="mx-auto flex min-h-full max-w-md flex-col">
       {(!online || offlineSim) && (
-        <div className="rounded-xl bg-red-700 px-3 py-2 text-center text-lg font-bold text-white">
+        <div className="bg-red-700 px-3 py-2 text-center text-base font-bold text-white">
           📴 {offlineSim ? "Offline (simulated)" : "Offline"}{queued > 0 ? ` · ${queued} ${ui("saved_offline", L)}` : ""}
         </div>
       )}
       {queued > 0 && online && !offlineSim && (
-        <div className="rounded-xl bg-amber-500 px-3 py-2 text-center font-bold">⏳ {queued} · {ui("saved_offline", L)}</div>
+        <div className="bg-amber-400 px-3 py-2 text-center font-bold">⏳ {queued} · {ui("saved_offline", L)}</div>
       )}
 
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-extrabold leading-tight text-green-900">
-          Kisan Vaani<br /><span className="text-base font-bold">కిసాన్ వాణి · किसान वाणी</span>
-        </h1>
-        <button data-nogreet onClick={() => setDemoOpen(true)} className="min-h-[56px] rounded-2xl border-2 border-green-900 bg-white px-4 text-lg font-extrabold text-green-900 active:bg-green-100">
+      <header className="sticky top-0 z-20 flex items-center justify-between bg-gradient-to-r from-green-900 to-emerald-700 px-4 py-3 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-2xl shadow">🌾</div>
+          <div>
+            <div className="text-xl font-extrabold leading-none tracking-tight">Kisan Vaani</div>
+            <div className="mt-0.5 text-[13px] text-green-100">కిసాన్ వాణి · किसान वाणी</div>
+          </div>
+        </div>
+        <button data-nogreet onClick={() => setDemoOpen(true)}
+          className="rounded-full bg-white/15 px-4 py-2 text-base font-bold ring-1 ring-white/50 active:bg-white/30">
           🎬 {ui("demo", L)}
         </button>
       </header>
 
-      <div className="rounded-lg bg-amber-100 px-3 py-1 text-center text-xs font-semibold text-amber-900">
-        Demo knowledge base · not agronomic advice · follow the label, wear gloves
-      </div>
-
-      <div className="flex justify-center gap-2">
-        {(Object.keys(LANGS) as Lang[]).map((l) => (
-          <button key={l} onClick={() => speakName(l)}
-            className={`min-h-[56px] flex-1 rounded-full border-2 px-3 text-xl font-extrabold ${L === l ? "border-green-950 bg-green-800 text-white" : "border-green-800 bg-white text-green-900"}`}>
-            {LANGS[l].name}
-          </button>
-        ))}
-      </div>
-
-      {/* transcript strip */}
-      <div className="flex min-h-[64px] items-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-2 py-2">
-        <button aria-label="Replay" disabled={!transcript} onClick={() => { epoch.current++; stopSpeaking(); void speak(transcript, L); }}
-          className="h-12 w-12 shrink-0 rounded-full bg-slate-200 text-2xl disabled:opacity-30">▶️</button>
-        <div className="flex-1 text-xl font-semibold leading-snug">
-          {transcript || <span className="text-slate-400">{ui("you_said", L)} …</span>}
-        </div>
-      </div>
-      {spoken && <div className="px-2 text-center text-base text-slate-700">🔊 {spoken}</div>}
-      {noVoice && <div className="rounded-lg bg-slate-200 px-3 py-1 text-center text-sm text-slate-800">🔇 {ui("no_voice", L)}</div>}
-      {note && <div className="rounded-lg bg-red-100 px-3 py-2 text-center text-sm font-semibold text-red-900">{note}</div>}
-
-      {/* mic row */}
-      <div className="flex items-center justify-center gap-6 py-2">
-        <button aria-label="Camera" onClick={() => fileInput.current?.click()}
-          className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-slate-400 bg-white text-3xl active:bg-slate-100">
-          {photoUrl ? <img src={photoUrl} alt="" className="h-14 w-14 rounded-full object-cover" /> : "📷"}
-        </button>
-        <input ref={fileInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
-
-        <button aria-label="Speak" onClick={onMic} disabled={thinking}
-          className={`flex h-36 w-36 items-center justify-center rounded-full border-4 border-green-950 text-6xl text-white shadow-lg transition ${listening ? "pulse-ring bg-green-600" : "bg-green-800"} ${thinking ? "bg-slate-600" : ""}`}>
-          {thinking ? <span className="h-14 w-14 animate-spin rounded-full border-8 border-white border-t-transparent" /> : listening ? "🎙️" : "🎤"}
-        </button>
-
-        <div className="w-16 text-center text-sm font-bold text-green-900">
-          {listening ? ui("listening", L) : thinking ? ui("thinking", L) : ui("tap_to_speak", L)}
-        </div>
-      </div>
-      {!sttOk && <div className="rounded-lg bg-amber-200 px-3 py-2 text-center text-sm font-semibold">This browser has no speech recognition. Use Chrome, or try 🎬 Demo.</div>}
-
-      {/* yes / no, officer, photo choices */}
-      {choice === "yesno" && (
-        <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => tapYesNo(true)} className="min-h-[72px] rounded-2xl border-4 border-green-900 bg-green-200 text-2xl font-extrabold">✅ {ui("yes", L)}</button>
-          <button onClick={() => tapYesNo(false)} className="min-h-[72px] rounded-2xl border-4 border-red-900 bg-red-200 text-2xl font-extrabold">❌ {ui("no", L)}</button>
-        </div>
-      )}
-      {(choice === "noise_offer" || choice === "officer_offer") && (
-        <div className="grid grid-cols-2 gap-3">
-          {choice === "noise_offer" && (
-            <button onClick={() => fileInput.current?.click()} className="min-h-[72px] rounded-2xl border-4 border-slate-700 bg-white text-xl font-extrabold">📷 {ui("photo", L)}</button>
-          )}
-          <button onClick={() => void doEscalate(escReason.current, ++epoch.current)}
-            className={`min-h-[72px] rounded-2xl border-4 border-amber-700 bg-amber-200 text-xl font-extrabold ${choice === "officer_offer" ? "col-span-2" : ""}`}>👨‍🌾 {ui("officer", L)}</button>
-        </div>
-      )}
-
-      {waiting && <div className="rounded-xl border-2 border-amber-600 bg-amber-100 px-3 py-3 text-center text-lg font-bold">⏳ {ui("waiting_officer", L)}</div>}
-
-      {voiceNote && (
-        <button onClick={() => void playVoiceNote(voiceNote.text, voiceNote.lang)}
-          className="rounded-2xl border-4 border-blue-800 bg-blue-100 p-3 text-left active:bg-blue-200">
-          <div className="text-lg font-extrabold text-blue-950">🎙 {ui("officer_replied", L)} ▶️</div>
-          <div className="mt-1 text-xl font-semibold">{voiceNote.text}</div>
-        </button>
-      )}
-
-      {/* reply card */}
-      {card && (
-        <div className="flex flex-col gap-2">
-          <Row icon="🔍" label={ui("problem", L)} text={card.problem} cls="border-amber-600 bg-amber-100" />
-          <Row icon="✅" label={ui("today", L)} text={card.today} cls="border-green-700 bg-green-100" />
-          <Row icon="⛔" label={ui("avoid", L)} text={card.avoid} cls="border-red-700 bg-red-100" />
-          {card.safety && <Row icon="🧤" label="" text={card.safety} cls="border-slate-500 bg-slate-100" />}
-          <div className="flex items-center justify-between px-1 text-xs text-slate-600">
-            <span>🧤 {ui("safety_footer", L)}</span>
-            <span>{weatherChip}</span>
-          </div>
-          <div className="px-1 text-xs text-slate-500">{card.source}</div>
-          <div className="grid grid-cols-3 gap-2">
-            <button onClick={() => void repeatReply(1)} className="min-h-[80px] rounded-2xl border-4 border-green-900 bg-white text-lg font-extrabold">🔁<br />{ui("repeat", L)}</button>
-            <button onClick={() => void repeatReply(0.75)} className="min-h-[80px] rounded-2xl border-4 border-green-900 bg-white text-lg font-extrabold">🐢<br />{ui("slower", L)}</button>
-            <button onClick={() => { escReason.current = "farmer_request"; void doEscalate("farmer_request", ++epoch.current); }}
-              className="min-h-[80px] rounded-2xl border-4 border-amber-700 bg-amber-200 text-base font-extrabold">👨‍🌾<br />{ui("officer", L)}</button>
-          </div>
-        </div>
-      )}
-
-      {/* trace panel */}
-      {traces.length > 0 && showTrace && (
-        <div className="rounded-2xl border-2 border-indigo-700 bg-indigo-50 p-3 text-sm">
-          <div className="mb-1 flex items-center justify-between">
-            <b className="text-indigo-900">🔎 How I decided</b>
-            <button className="text-xs underline" onClick={() => setShowTrace(false)}>hide</button>
-          </div>
-          {traces.map((t, i) => (
-            <div key={t.id} className="mb-2 border-t border-indigo-200 pt-1">
-              <div className="text-xs font-bold text-indigo-700">Turn {i + 1}{t.demo ? " · demo input" : ""}</div>
-              {t.steps.map((s, j) => (
-                <div key={j} className="mb-0.5"><b>{j + 1}. {s.step}:</b> <span className="text-slate-800">{s.detail}</span></div>
-              ))}
-            </div>
+      <main className="flex flex-1 flex-col gap-3 px-3 pb-4 pt-3">
+        {/* language switch */}
+        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 shadow ring-1 ring-green-200">
+          {(Object.keys(LANGS) as Lang[]).map((l) => (
+            <button key={l} onClick={() => speakName(l)}
+              className={`min-h-[52px] rounded-xl text-xl font-extrabold transition ${L === l ? "bg-green-800 text-white shadow" : "text-green-900 active:bg-green-100"}`}>
+              {LANGS[l].name}
+            </button>
           ))}
         </div>
-      )}
+
+        {/* conversation */}
+        <div className="flex flex-col gap-2">
+          {empty && (
+            <div className="rounded-3xl bg-white p-4 text-center shadow ring-1 ring-green-100">
+              <div className="text-2xl font-bold leading-snug text-green-950">{ui("hint", L)}</div>
+              <div className="mt-3 text-3xl leading-relaxed tracking-wide">🍅 🌶️ 🌾 🌽 🥜 🍆 🧅 🥔 🍌 🥭 🥥 🥒</div>
+              <div className="mt-1 text-sm font-semibold text-slate-500">{ui("any_crop", L)}</div>
+            </div>
+          )}
+          {spoken && (
+            <div className="flex items-end gap-2">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-800 text-lg">🌾</div>
+              <div className="rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-lg leading-snug shadow ring-1 ring-slate-200">{spoken}</div>
+            </div>
+          )}
+          {transcript && (
+            <div className="flex items-end justify-end gap-2">
+              <div className="rounded-2xl rounded-br-sm bg-green-700 px-4 py-3 text-xl font-semibold leading-snug text-white shadow">{transcript}</div>
+              <button aria-label="Replay" onClick={() => { epoch.current++; stopSpeaking(); void speak(transcript, L); }}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-lg shadow ring-1 ring-slate-200 active:bg-slate-100">▶️</button>
+            </div>
+          )}
+        </div>
+
+        {noVoice && <div className="rounded-xl bg-slate-100 px-3 py-2 text-center text-sm text-slate-700 ring-1 ring-slate-200">🔇 {ui("no_voice", L)}</div>}
+        {note && <div className="rounded-xl bg-red-100 px-3 py-2 text-center text-sm font-semibold text-red-900">{note}</div>}
+        {!sttOk && <div className="rounded-xl bg-amber-100 px-3 py-2 text-center text-sm font-semibold text-amber-900">This browser has no speech recognition. Use Chrome, or try 🎬 Demo.</div>}
+
+        {/* mic row: camera, mic, officer */}
+        <div className="flex items-start justify-center gap-5 pt-1">
+          <div className="flex w-20 flex-col items-center gap-1 pt-12">
+            <button aria-label="Camera" onClick={() => fileInput.current?.click()}
+              className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white text-3xl shadow ring-2 ring-slate-300 active:bg-slate-100">
+              {photoUrl ? <img src={photoUrl} alt="" className="h-full w-full object-cover" /> : "📷"}
+            </button>
+            <span className="text-xs font-bold text-slate-600">{ui("photo", L)}</span>
+          </div>
+          <input ref={fileInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
+
+          <div className="flex flex-col items-center gap-2">
+            <div className="relative flex h-44 w-44 items-center justify-center">
+              {listening && <span className="absolute inset-0 animate-ping rounded-full bg-green-400/50" />}
+              <span className={`absolute inset-2 rounded-full ${listening ? "bg-green-300/60" : "bg-green-200/60"}`} />
+              <button aria-label="Speak" onClick={onMic} disabled={thinking}
+                className={`relative flex h-36 w-36 items-center justify-center rounded-full border-[6px] border-white text-6xl text-white shadow-xl transition active:scale-95 ${thinking ? "bg-slate-600" : listening ? "pulse-ring bg-red-600" : "bg-gradient-to-b from-green-600 to-green-800"}`}>
+                {thinking ? <span className="h-14 w-14 animate-spin rounded-full border-8 border-white border-t-transparent" /> : listening ? "🎙️" : "🎤"}
+              </button>
+            </div>
+            <div className={`rounded-full px-4 py-1 text-lg font-extrabold ${listening ? "bg-red-100 text-red-800" : "bg-green-100 text-green-900"}`}>{stateLabel}</div>
+          </div>
+
+          <div className="flex w-20 flex-col items-center gap-1 pt-12">
+            <button aria-label="Officer" onClick={() => { escReason.current = "farmer_request"; void doEscalate("farmer_request", ++epoch.current); }}
+              className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-3xl shadow ring-2 ring-amber-500 active:bg-amber-200">👨‍🌾</button>
+            <span className="text-center text-xs font-bold leading-tight text-slate-600">{ui("officer", L)}</span>
+          </div>
+        </div>
+
+        {/* yes / no, officer, photo choices */}
+        {choice === "yesno" && (
+          <div className="grid grid-cols-2 gap-3">
+            <button onClick={() => tapYesNo(true)} className="min-h-[76px] rounded-2xl bg-green-600 text-2xl font-extrabold text-white shadow active:bg-green-700">✅ {ui("yes", L)}</button>
+            <button onClick={() => tapYesNo(false)} className="min-h-[76px] rounded-2xl bg-red-600 text-2xl font-extrabold text-white shadow active:bg-red-700">❌ {ui("no", L)}</button>
+          </div>
+        )}
+        {(choice === "noise_offer" || choice === "officer_offer") && (
+          <div className="grid grid-cols-2 gap-3">
+            {choice === "noise_offer" && (
+              <button onClick={() => fileInput.current?.click()} className="min-h-[76px] rounded-2xl bg-white text-xl font-extrabold shadow ring-2 ring-slate-400 active:bg-slate-100">📷 {ui("photo", L)}</button>
+            )}
+            <button onClick={() => void doEscalate(escReason.current, ++epoch.current)}
+              className={`min-h-[76px] rounded-2xl bg-amber-400 text-xl font-extrabold shadow active:bg-amber-500 ${choice === "officer_offer" ? "col-span-2" : ""}`}>👨‍🌾 {ui("officer", L)}</button>
+          </div>
+        )}
+
+        {waiting && (
+          <div className="flex items-center justify-center gap-2 rounded-2xl bg-amber-100 px-3 py-3 text-lg font-bold text-amber-900 ring-2 ring-amber-400">
+            <span className="h-4 w-4 animate-pulse rounded-full bg-amber-500" /> {ui("waiting_officer", L)}
+          </div>
+        )}
+
+        {voiceNote && (
+          <button onClick={() => void playVoiceNote(voiceNote.text, voiceNote.lang)}
+            className="rounded-3xl bg-blue-50 p-4 text-left shadow ring-2 ring-blue-500 active:bg-blue-100">
+            <div className="flex items-center gap-2 text-lg font-extrabold text-blue-950">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white">▶</span> 🎙 {ui("officer_replied", L)}
+            </div>
+            <div className="mt-2 text-xl font-semibold leading-snug">{voiceNote.text}</div>
+          </button>
+        )}
+
+        {/* reply card */}
+        {card && (
+          <div className="flex flex-col gap-2 rounded-3xl bg-white p-3 shadow-lg ring-1 ring-slate-200">
+            {card.generic && (
+              <div className="rounded-xl bg-indigo-50 px-3 py-1.5 text-center text-sm font-bold text-indigo-900 ring-1 ring-indigo-200">🌐 {ui("general_advice", L)}</div>
+            )}
+            <Row icon="🔍" label={ui("problem", L)} text={card.problem} tone="amber" />
+            <Row icon="✅" label={ui("today", L)} text={card.today} tone="green" />
+            <Row icon="⛔" label={ui("avoid", L)} text={card.avoid} tone="red" />
+            {card.safety && <Row icon="🧤" label="" text={card.safety} tone="slate" />}
+            <div className="flex flex-wrap items-center justify-between gap-1 px-1 text-xs text-slate-500">
+              <span>🧤 {ui("safety_footer", L)}</span>
+              {weatherChip && <span className="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-900">{weatherChip}</span>}
+            </div>
+            <div className="px-1 text-[11px] text-slate-400">{card.source}</div>
+            <div className="grid grid-cols-3 gap-2">
+              <button onClick={() => void repeatReply(1)} className="min-h-[76px] rounded-2xl bg-green-50 text-base font-extrabold text-green-900 ring-2 ring-green-700 active:bg-green-100"><span className="text-2xl">🔁</span><br />{ui("repeat", L)}</button>
+              <button onClick={() => void repeatReply(0.75)} className="min-h-[76px] rounded-2xl bg-green-50 text-base font-extrabold text-green-900 ring-2 ring-green-700 active:bg-green-100"><span className="text-2xl">🐢</span><br />{ui("slower", L)}</button>
+              <button onClick={() => { escReason.current = "farmer_request"; void doEscalate("farmer_request", ++epoch.current); }}
+                className="min-h-[76px] rounded-2xl bg-amber-100 text-sm font-extrabold text-amber-950 ring-2 ring-amber-600 active:bg-amber-200"><span className="text-2xl">👨‍🌾</span><br />{ui("officer", L)}</button>
+            </div>
+          </div>
+        )}
+
+        {/* trace panel */}
+        {traces.length > 0 && showTrace && (
+          <div className="rounded-2xl bg-indigo-50 p-3 text-sm ring-2 ring-indigo-300">
+            <div className="mb-1 flex items-center justify-between">
+              <b className="text-indigo-900">🔎 How I decided</b>
+              <button className="text-xs underline" onClick={() => setShowTrace(false)}>hide</button>
+            </div>
+            {traces.map((t, i) => (
+              <div key={t.id} className="mb-2 border-t border-indigo-200 pt-1">
+                <div className="text-xs font-bold text-indigo-700">Turn {i + 1}{t.demo ? " · demo input" : ""}</div>
+                {t.steps.map((s, j) => (
+                  <div key={j} className="mb-0.5"><b>{j + 1}. {s.step}:</b> <span className="text-slate-800">{s.detail}</span></div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
 
       {/* footer */}
-      <footer className="mt-2 flex flex-col gap-1 border-t border-slate-300 pt-2 text-[11px] text-slate-600">
-        <div>
-          STT: {health?.stt ?? "browser"} · TTS: {health?.tts ?? "browser"} · AI: {health?.understanding ?? "rules"} · Weather: Open-Meteo · KB: demo data
-          {health && !health.keys.sarvam && " · Sarvam: key not set"}
-          {health && health.llm === "none" && " · LLM: key not set"}
-          {!health && " · API not reachable"}
+      <footer className="border-t border-green-200 bg-white/70 px-3 py-3 text-[11px] text-slate-600">
+        <div className="mb-2 rounded-lg bg-amber-100 px-2 py-1 text-center font-semibold text-amber-900">
+          Demo knowledge base · not agronomic advice · follow the label, wear gloves
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>📍 {located ? "your location" : "Warangal (default)"}</span>
-          <label className="flex items-center gap-1"><input type="checkbox" checked={offlineSim} onChange={(e) => toggleOffline(e.target.checked)} /> simulate offline</label>
-          <label className="flex items-center gap-1"><input type="checkbox" checked={bargeIn} onChange={(e) => setBargeIn(e.target.checked)} /> voice barge-in</label>
-          <label className="flex items-center gap-1"><input type="checkbox" checked={showTrace} onChange={(e) => setShowTrace(e.target.checked)} /> trace</label>
-          <a className="underline" href="/officer">officer view</a>
+        <div className="flex flex-wrap gap-1">
+          {[`STT: ${health?.stt ?? "browser"}`, `TTS: ${health?.tts ?? "browser"}`, `AI: ${health?.understanding ?? "rules"}`, "Weather: Open-Meteo", "KB: demo data"].map((x) => (
+            <span key={x} className="rounded-full bg-slate-100 px-2 py-0.5 ring-1 ring-slate-200">{x}</span>
+          ))}
+          {health && !health.keys.sarvam && <span className="rounded-full bg-slate-100 px-2 py-0.5 ring-1 ring-slate-200">Sarvam: key not set</span>}
+          {health && health.llm === "none" && <span className="rounded-full bg-slate-100 px-2 py-0.5 ring-1 ring-slate-200">LLM: key not set</span>}
+          {!health && <span className="rounded-full bg-red-100 px-2 py-0.5 text-red-800">API not reachable</span>}
         </div>
+        <details className="mt-2">
+          <summary className="cursor-pointer font-bold text-slate-700">⚙ Developer toggles</summary>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>📍 {located ? "your location" : "Warangal (default)"}</span>
+            <label className="flex items-center gap-1"><input type="checkbox" checked={offlineSim} onChange={(e) => toggleOffline(e.target.checked)} /> simulate offline</label>
+            <label className="flex items-center gap-1"><input type="checkbox" checked={bargeIn} onChange={(e) => setBargeIn(e.target.checked)} /> voice barge-in</label>
+            <label className="flex items-center gap-1"><input type="checkbox" checked={showTrace} onChange={(e) => setShowTrace(e.target.checked)} /> trace</label>
+            <a className="underline" href="/officer">officer view</a>
+          </div>
+        </details>
       </footer>
 
       {demoOpen && <DemoSheet onClose={() => setDemoOpen(false)} onRun={runDemo} />}
@@ -750,13 +803,21 @@ export default function Farmer() {
   );
 }
 
-function Row({ icon, label, text, cls }: { icon: string; label: string; text: string; cls: string }) {
+const TONES: Record<string, { box: string; chip: string }> = {
+  amber: { box: "bg-amber-50 ring-amber-400", chip: "bg-amber-400" },
+  green: { box: "bg-green-50 ring-green-500", chip: "bg-green-600" },
+  red: { box: "bg-red-50 ring-red-400", chip: "bg-red-600" },
+  slate: { box: "bg-slate-50 ring-slate-300", chip: "bg-slate-500" },
+};
+
+function Row({ icon, label, text, tone }: { icon: string; label: string; text: string; tone: string }) {
+  const t = TONES[tone];
   return (
-    <div className={`flex items-start gap-3 rounded-2xl border-4 p-3 ${cls}`}>
-      <div className="text-4xl leading-none">{icon}</div>
-      <div>
-        {label && <div className="text-sm font-extrabold uppercase tracking-wide text-slate-700">{label}</div>}
-        <div className="text-xl font-semibold leading-snug">{text}</div>
+    <div className={`flex items-start gap-3 rounded-2xl p-3 ring-2 ${t.box}`}>
+      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl text-white shadow ${t.chip}`}>{icon}</div>
+      <div className="min-w-0">
+        {label && <div className="text-xs font-extrabold uppercase tracking-wider text-slate-600">{label}</div>}
+        <div className="text-xl font-semibold leading-snug text-slate-900">{text}</div>
       </div>
     </div>
   );
@@ -765,24 +826,25 @@ function Row({ icon, label, text, cls }: { icon: string; label: string; text: st
 function DemoSheet({ onClose, onRun }: { onClose: () => void; onRun: (d: Demo) => void }) {
   const [more, setMore] = useState(false);
   const item = (d: Demo) => (
-    <button key={d.id} data-nogreet onClick={() => onRun(d)} className="flex w-full items-start gap-3 rounded-2xl border-4 border-green-900 bg-white p-3 text-left active:bg-green-100">
-      <span className="text-4xl">{d.icon}</span>
+    <button key={d.id} data-nogreet onClick={() => onRun(d)}
+      className="flex w-full items-start gap-3 rounded-2xl bg-white p-3 text-left shadow ring-2 ring-green-700 active:bg-green-50">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-100 text-3xl">{d.icon}</span>
       <span>
-        <span className="block text-lg font-extrabold">{d.title}</span>
-        <span className="block text-sm text-slate-700">{d.hint}</span>
+        <span className="block text-lg font-extrabold leading-tight">{d.title}</span>
+        <span className="block text-sm text-slate-600">{d.hint}</span>
       </span>
     </button>
   );
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
-      <div className="max-h-[90%] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[#fffdf5] p-4" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90%] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[#f4faf3] p-4" onClick={(e) => e.stopPropagation()}>
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-xl font-extrabold">🎬 Demo: no microphone needed</h2>
-          <button data-nogreet onClick={onClose} className="h-12 w-12 rounded-full bg-slate-200 text-2xl">✕</button>
+          <button data-nogreet onClick={onClose} className="h-11 w-11 rounded-full bg-white text-xl shadow ring-1 ring-slate-300">✕</button>
         </div>
-        <p className="mb-3 text-sm text-slate-700">Each scenario injects a transcript and confidence instead of the mic, then runs the real pipeline with a step-by-step trace.</p>
+        <p className="mb-3 text-sm text-slate-600">Each scenario injects a transcript and confidence instead of the mic, then runs the real pipeline with a step-by-step trace.</p>
         <div className="flex flex-col gap-2">{MAIN_DEMOS.map(item)}</div>
-        <button data-nogreet onClick={() => setMore(!more)} className="mt-3 w-full rounded-xl border-2 border-slate-400 py-3 font-bold">{more ? "▲" : "▼"} More failure paths</button>
+        <button data-nogreet onClick={() => setMore(!more)} className="mt-3 w-full rounded-xl bg-white py-3 font-bold shadow ring-1 ring-slate-300">{more ? "▲" : "▼"} More: any crop and failure paths</button>
         {more && <div className="mt-2 flex flex-col gap-2">{MORE_DEMOS.map(item)}</div>}
       </div>
     </div>

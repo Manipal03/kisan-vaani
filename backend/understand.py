@@ -216,14 +216,17 @@ def _expand(parts):
 
 
 def score_entry(entry: dict, fields: dict, text_norm: str) -> float:
-    if fields["crop"] and entry["crop"] != fields["crop"]:
+    generic = bool(entry.get("generic"))  # crop-agnostic advice, used when no crop-specific entry fits
+    if fields["crop"] and entry["crop"] not in (fields["crop"], "any"):
         return 0.0
-    crop_score = 1.0 if fields["crop"] else 0.0
+    crop_score = 1.0 if (fields["crop"] and entry["crop"] == fields["crop"]) else 0.5 if generic else 0.0
     user = fields["symptoms"]
     hits = [t for t in user if t in entry["symptoms"]]
     kw_hit = any(norm(k) and norm(k) in text_norm for k in entry.get("keywords", []))
     if kw_hit:
         sym = 1.0
+    elif user and generic:
+        sym = len(hits) / len(user)  # generic entries are broad, so one matching symptom is enough
     elif user:
         sym = (len(hits) / len(user)) * min(1.0, len(hits) / 2)
     else:
@@ -236,11 +239,14 @@ def score_entry(entry: dict, fields: dict, text_norm: str) -> float:
 
 
 def match_kb(fields: dict, text_norm: str):
-    ranked = sorted(
-        ({"id": e["id"], "crop": e["crop"], "score": score_entry(e, fields, text_norm)} for e in KB),
-        key=lambda x: -x["score"],
-    )
-    return ranked
+    scored = [{"id": e["id"], "crop": e["crop"], "generic": bool(e.get("generic")),
+               "score": score_entry(e, fields, text_norm)} for e in KB]
+    specific = [r for r in scored if not r["generic"]]
+    # Crop-specific entries first. Generic ("any crop") advice is used only when the crop has no good
+    # specific match, or when the crop is not known yet.
+    use_specific = bool(fields["crop"]) and max((r["score"] for r in specific), default=0) >= MATCH_THRESHOLD
+    pool = specific if use_specific else [r for r in scored if r["generic"] or fields["crop"]]
+    return sorted(pool, key=lambda x: (-x["score"], x["generic"]))
 
 
 def get_entry(entry_id: str) -> dict:
@@ -405,7 +411,7 @@ def understand(req: dict) -> dict:
             return result("ask", q)
 
     # 8. final: answer from the KB, or escalate
-    if not fields["crop"]:
+    if top["score"] < MATCH_THRESHOLD and not fields["crop"]:
         trace.append({"step": "Decision", "detail": "Crop still unknown after the question limit. Escalate to an officer."})
         return result("escalate", "not_sure", escalate_reason="crop_unknown")
     if top["score"] < MATCH_THRESHOLD:
@@ -427,12 +433,14 @@ def understand(req: dict) -> dict:
         rain_key = "rain_both" if past_wet and next_wet else "rain_past" if past_wet else "rain_next" if next_wet else None
     r = entry["reply"][lang]
     trace.append({"step": "Decision", "detail": f"Match {top['score']:.2f} >= {MATCH_THRESHOLD}: answer from KB entry '{entry['id']}' ({entry['source']})."
+                  + (" No crop-specific entry fits, so this is general advice for any crop." if entry.get("generic") else "")
                   + (f" Rain context added: {rain_key}." if rain_key else "")
                   + (" Spray question: added no-dose safety line." if fields["spray"] else "")})
     return result("answer", None, match=_match(top), weather=weather, reply={
         "problem": r["problem"], "today": r["today"], "avoid": r["avoid"], "rain_key": rain_key,
         "safety_key": "safety_spray" if fields["spray"] else None, "entry_id": entry["id"],
-        "source": entry["source"], "score": top["score"], "crop": entry["crop"],
+        "source": entry["source"], "score": top["score"], "crop": entry["crop"], "generic": bool(entry.get("generic")),
+        "generic_key": "generic_note" if entry.get("generic") else None,
     })
 
 
@@ -444,7 +452,8 @@ def _next_question(fields: dict, ranked: list):
     if not fields["crop"]:
         return "ask_crop"
     missing = [k for k in ("symptoms", "parts", "onset") if not fields[k]]
-    if len(missing) >= 2:
+    strong = bool(fields["symptoms"]) and ranked and ranked[0]["score"] >= 0.7  # clear enough, do not quiz the farmer
+    if len(missing) >= 2 and not strong:
         return {"symptoms": "ask_symptom", "parts": "ask_part", "onset": "ask_onset"}[missing[0]]
     # two close candidates that differ only by spot type: ask one clarifying question
     if (len(ranked) > 1 and not fields.get("detail_asked") and ranked[0]["score"] >= MATCH_THRESHOLD

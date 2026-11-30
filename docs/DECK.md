@@ -31,7 +31,7 @@ Smallholder farmers cannot get quick, trusted crop advice in their own language.
 
 **Primary (pilot): tomato growers around Warangal, Telangana.** 1 to 3 acres, Telugu speakers who mix in English words ("spray", "fungicide"). `[VERIFY: tomato area and grower count for the district from horticulture department data]`
 
-**Then:** Telugu, Hindi and Tamil speaking farmers growing tomato, chilli, paddy, cotton, maize, groundnut and pulses.
+**Then:** Telugu, Hindi and Tamil speaking farmers growing any crop. Crop-specific advice for tomato, chilli, paddy, cotton, maize, groundnut and pulses; clearly labelled general advice for brinjal, okra, onion, potato, banana, sugarcane, wheat, mango, turmeric, coconut and more; everything else goes to an officer.
 
 **Scale:** India's roughly 86% small and marginal farmers `[VERIFY]` and about 100 million operational holdings `[VERIFY]`.
 
@@ -87,7 +87,7 @@ Every failure path is built and demoable:
 
 * **Frontend:** React + Vite + TypeScript + Tailwind, mobile-first, served by nginx. Voice-first UI, IndexedDB offline queue.
 * **Backend:** Python FastAPI, SQLite (escalations and photos in a Docker volume).
-* **Keyless by default:** browser Web Speech for speech to text, browser `speechSynthesis` for text to speech, rule-based extractor with a Telugu/Hindi/Tamil/English/romanised synonym map, KB scoring (0.3 crop + 0.5 symptoms + 0.2 plant part), Open-Meteo for rain. `docker compose up` needs no keys.
+* **Keyless by default:** browser Web Speech for speech to text, browser `speechSynthesis` for text to speech, rule-based extractor with a Telugu/Hindi/Tamil/English/romanised synonym map, KB scoring (0.3 crop + 0.5 symptoms + 0.2 plant part, with a general any-crop tier), Open-Meteo for rain. `docker compose up` needs no keys.
 * **Optional upgrades:** Sarvam Saarika and Bulbul for Indian-language speech; Gemini or Claude for field extraction, officer-reply translation and photo notes. The LLM may only pick from our canonical terms; all advice text comes from the KB.
 * **Every provider sits behind one small function**, so any can be swapped. `/api/health` reports which providers are active and the UI footer shows it.
 
@@ -120,7 +120,7 @@ Every failure path is built and demoable:
 
 ## Slide 10. Roadmap, and team
 
-**Next 30 days:** agronomist review of the 20 KB entries; field test with 20 Warangal farmers; tune synonym map with real Telangana speech; add crops and local disease names.
+**Next 30 days:** agronomist review of the 27 KB entries; field test with 20 Warangal farmers; tune synonym map with real Telangana speech; add crops and local disease names.
 **Next 90 days:** WhatsApp and IVR channels; officer mobile view and push alerts; officer replies as real recorded audio; usage analytics (privacy-safe).
 **Later:** multi-district KB, price and weather alerts, more languages (Kannada, Marathi), government extension partnership.
 

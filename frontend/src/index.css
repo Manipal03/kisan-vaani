@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 html, body, #root { height: 100%; }
-body { margin: 0; background: #fffdf5; color: #0f172a; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+body { margin: 0; background: linear-gradient(180deg, #ecf7ea 0%, #fffbea 60%, #fff6dd 100%) fixed; color: #0f172a; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button { font-family: inherit; }
 
 @keyframes pulse-ring {
