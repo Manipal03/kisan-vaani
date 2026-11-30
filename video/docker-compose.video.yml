@@ -1,0 +1,13 @@
+# A clean copy of the app for filming: same images, empty database, ports 8081 (web) and 8001 (api).
+# Run from the repo root:  docker compose -p kvvideo -f docker-compose.yml -f video/docker-compose.video.yml up -d --no-build
+services:
+  api:
+    image: scalarxwisprflowchallenge-api
+    build: !reset null
+    ports: !override
+      - "8001:8000"
+  web:
+    image: scalarxwisprflowchallenge-web
+    build: !reset null
+    ports: !override
+      - "8081:80"

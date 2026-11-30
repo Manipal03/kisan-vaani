@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kisan Vaani demo composition</title>
+<style>
+  :root { --g: #14532d; --g2: #166534; --a: #f59e0b; --ink: #ecfdf5; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #02150a; color: #fff;
+    font-family: 'Segoe UI', 'Nirmala UI', 'Segoe UI Emoji', sans-serif; }
+  #bg { position: absolute; inset: 0; background:
+      radial-gradient(1100px 760px at 85% 12%, #15803d55 0, transparent 60%),
+      radial-gradient(900px 700px at 8% 95%, #f59e0b22 0, transparent 60%),
+      linear-gradient(160deg, #052e16 0%, #03180c 60%, #02110a 100%); }
+  .layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .55s ease; }
+  .layer.on { opacity: 1; }
+
+  /* ---------- the real app in a frame ---------- */
+  #frame { position: absolute; background: #0b0f0d; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.65), 0 0 0 10px #1f2a24; transition: all .6s cubic-bezier(.2,.8,.2,1); }
+  #frame[data-mode="phone"] { right: 180px; top: 50%; width: 430px; height: 900px; margin-top: -450px; border-radius: 54px; }
+  #frame[data-mode="desk"]  { left: 330px; top: 210px; width: 1260px; height: 740px; border-radius: 22px; }
+  #app { border: 0; background: #fff; width: 100%; height: 100%; display: block; }
+
+  /* ---------- captions ---------- */
+  #badge { position: absolute; left: 70px; top: 52px; display: flex; gap: 14px; align-items: center; font-weight: 800; font-size: 26px; }
+  #badge .live { background: #dc2626; padding: 8px 18px; border-radius: 999px; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; }
+  #badge .live i { width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: blink 1s infinite; }
+  #badge .tag { background: #ffffff1f; padding: 8px 18px; border-radius: 999px; font-weight: 700; }
+  @keyframes blink { 50% { opacity: .2; } }
+  #head { position: absolute; left: 100px; top: 250px; width: 1060px; font-size: 78px; font-weight: 900; line-height: 1.08; letter-spacing: -.02em;
+    opacity: 0; transform: translateY(26px); transition: all .55s cubic-bezier(.2,.8,.2,1); }
+  #head em { font-style: normal; color: var(--a); }
+  #sub { position: absolute; left: 100px; top: 560px; width: 1060px; font-size: 38px; font-weight: 600; color: #bbf7d0; line-height: 1.3;
+    opacity: 0; transform: translateY(20px); transition: all .55s .12s cubic-bezier(.2,.8,.2,1); }
+  #chips { position: absolute; left: 100px; top: 700px; width: 1080px; display: flex; flex-wrap: wrap; gap: 16px; }
+  .chip { background: #ffffff18; border: 2px solid #ffffff33; padding: 14px 26px; border-radius: 18px; font-size: 32px; font-weight: 800;
+    opacity: 0; transform: translateY(24px) scale(.96); transition: all .5s cubic-bezier(.2,.8,.2,1); }
+  .chip.in { opacity: 1; transform: none; }
+  .chip.amber { background: #f59e0b; color: #1c1917; border-color: #fbbf24; }
+  .chip.green { background: #16a34a; border-color: #4ade80; }
+  .chip.red { background: #dc2626; border-color: #f87171; }
+  #frame[data-mode="desk"] ~ #head { left: 330px; top: 70px; width: 1300px; font-size: 56px; }
+  #head.desk { left: 330px; top: 60px; width: 1300px; font-size: 58px; }
+  #sub.desk { left: 330px; top: 140px; width: 1300px; font-size: 32px; }
+  #chips.desk { left: 330px; top: 970px; top: 975px; }
+  #subtitle { position: absolute; left: 70px; right: 650px; bottom: 38px; text-align: left; opacity: 0; transition: opacity .4s; }
+  #subtitle.desk { left: 0; right: 0; text-align: center; }
+  #badge.desk { left: auto; right: 70px; }
+  #subtitle span { display: inline-block; max-width: 1180px; background: #000000b8; padding: 14px 32px; border-radius: 16px; font-size: 38px; font-weight: 700; line-height: 1.25; }
+  #subtitle.desk span { max-width: 1500px; }
+  #subtitle small { display: block; font-size: 24px; color: #fbbf24; letter-spacing: .06em; font-weight: 800; margin-bottom: 4px; }
+
+  /* ---------- intro ---------- */
+  #intro { background: radial-gradient(900px 600px at 50% 40%, #14532d 0, #04200f 70%); display: flex; align-items: center; justify-content: center; }
+  #intro .line { position: absolute; font-size: 110px; font-weight: 900; text-align: center; width: 1700px; letter-spacing: -.02em; opacity: 0; transform: scale(.92); }
+  #intro .line.amber { color: var(--a); }
+  #intro .line.in { animation: popin .6s cubic-bezier(.2,.9,.2,1) forwards; }
+  #intro .line.out { animation: popout .4s ease-in forwards; }
+  @keyframes popin { from { opacity: 0; transform: scale(.88) translateY(30px); } to { opacity: 1; transform: none; } }
+  @keyframes popout { to { opacity: 0; transform: scale(1.04) translateY(-24px); } }
+  #logo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; opacity: 0; }
+  #logo.in { animation: popin .8s cubic-bezier(.2,.9,.2,1) forwards; }
+  .mark { width: 190px; height: 190px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 110px; box-shadow: 0 0 0 18px #ffffff22, 0 30px 80px #000a; }
+  .name { font-size: 150px; font-weight: 900; letter-spacing: -.03em; }
+  .scripts { font-size: 44px; font-weight: 700; color: #bbf7d0; }
+  .tagline { font-size: 52px; font-weight: 700; color: #fff; text-align: center; max-width: 1500px; }
+  .tagline b { color: var(--a); }
+  .langs { display: flex; gap: 16px; margin-top: 8px; }
+  .langs span { background: #ffffff1f; border: 2px solid #ffffff44; padding: 10px 26px; border-radius: 999px; font-size: 36px; font-weight: 800; }
+
+  /* ---------- outro ---------- */
+  #outro { background: radial-gradient(1000px 700px at 50% 35%, #166534 0, #04200f 72%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+  #outro .pop { opacity: 0; }
+  #outro .pop.in { animation: popin .7s cubic-bezier(.2,.9,.2,1) forwards; }
+  .url { font-size: 76px; font-weight: 900; color: #052e16; background: var(--a); padding: 16px 50px; border-radius: 26px; letter-spacing: -.01em; }
+  .row { display: flex; gap: 18px; font-size: 38px; font-weight: 800; }
+  .row span { background: #ffffff1f; border: 2px solid #ffffff44; padding: 12px 28px; border-radius: 18px; }
+  .bfb { font-size: 40px; font-weight: 800; color: #fde68a; letter-spacing: .02em; }
+  .by { font-size: 34px; color: #bbf7d0; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<!-- real app scenes -->
+<div id="stage" class="layer">
+  <div id="badge"><span class="live"><i></i>LIVE</span><span class="tag">Real app. No mock-ups.</span></div>
+  <div id="head"></div>
+  <div id="sub"></div>
+  <div id="chips"></div>
+  <div id="frame" data-mode="phone"><iframe id="app" src="about:blank"></iframe></div>
+  <div id="subtitle"><span></span></div>
+</div>
+
+<!-- intro -->
+<div id="intro" class="layer">
+  <div class="line" id="i1">Spots on the leaves.</div>
+  <div class="line" id="i2">The officer is hours away.</div>
+  <div class="line" id="i3">Typing is not an option.</div>
+  <div class="line amber" id="i4">Speaking is.</div>
+  <div id="logo">
+    <div class="mark">🌾</div>
+    <div class="name">Kisan Vaani</div>
+    <div class="scripts">కిసాన్ వాణి · किसान वाणी · கிசான் வாணி</div>
+    <div class="tagline">Say what is wrong with your crop.<br><b>Hear what to do today.</b></div>
+    <div class="langs"><span>తెలుగు</span><span>हिंदी</span><span>தமிழ்</span><span>English</span></div>
+  </div>
+</div>
+
+<!-- outro -->
+<div id="outro" class="layer">
+  <div class="pop" id="o1" style="font-size:86px;font-weight:900;text-align:center;line-height:1.1">Advice in <span style="color:#f59e0b">his language</span>.<br>A human behind it.</div>
+  <div class="pop url" id="o2">kisan-vaani-six.vercel.app</div>
+  <div class="pop row" id="o3"><span>🎬 Try the live demo</span><span>⭐ github.com/Manipal03/kisan-vaani</span></div>
+  <div class="pop bfb" id="o4">Build for Bharat · Scaler × Wispr Flow</div>
+  <div class="pop by" id="o5">Built solo by Sabhavat Manipal, SR University · Telugu · Hindi · Tamil · English</div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const at = (ms, fn) => setTimeout(fn, ms);
+
+  window.showLayer = (name) => ["stage", "intro", "outro"].forEach((n) => $(n).classList.toggle("on", n === name));
+
+  // frame: mode phone|desk, url to load in the real app
+  window.openApp = (url, mode) => { $("frame").dataset.mode = mode || "phone"; for (const id of ["head", "sub", "chips", "subtitle", "badge"]) $(id).classList.toggle("desk", mode === "desk"); $("app").src = url; };
+  window.setMode = (mode) => { $("frame").dataset.mode = mode; for (const id of ["head", "sub", "chips", "subtitle", "badge"]) $(id).classList.toggle("desk", mode === "desk"); };
+
+  // headline, sub line, chips, subtitle
+  window.caption = (o) => {
+    const h = $("head"), s = $("sub");
+    if ("head" in o) { h.style.opacity = 0; h.style.transform = "translateY(26px)"; at(o.head ? 260 : 0, () => { h.innerHTML = o.head || ""; if (o.head) { h.style.opacity = 1; h.style.transform = "none"; } }); }
+    if ("sub" in o) { s.style.opacity = 0; s.style.transform = "translateY(20px)"; at(o.sub ? 380 : 0, () => { s.innerHTML = o.sub || ""; if (o.sub) { s.style.opacity = 1; s.style.transform = "none"; } }); }
+    if ("chips" in o) {
+      const c = $("chips"); c.innerHTML = "";
+      (o.chips || []).forEach(([text, cls], i) => { const d = document.createElement("div"); d.className = "chip " + (cls || ""); d.textContent = text; c.appendChild(d); at(450 + i * 420, () => d.classList.add("in")); });
+    }
+    if ("subtitle" in o) {
+      const st = $("subtitle"); if (!o.subtitle) { st.style.opacity = 0; return; }
+      st.innerHTML = "<span>" + (o.who ? "<small>" + o.who + "</small>" : "") + o.subtitle + "</span>"; st.style.opacity = 1;
+    }
+  };
+
+  window.playIntro = () => {
+    ["i1", "i2", "i3", "i4"].forEach((id) => $(id).className = "line" + (id === "i4" ? " amber" : ""));
+    $("logo").className = "";
+    const show = (id, t) => at(t, () => $(id).classList.add("in")), hide = (id, t) => at(t, () => { $(id).classList.remove("in"); $(id).classList.add("out"); });
+    show("i1", 300); hide("i1", 2900);
+    show("i2", 1300); hide("i2", 2900);
+    show("i3", 3300); hide("i3", 5100);
+    show("i4", 5000); hide("i4", 6900);
+    at(7000, () => $("logo").classList.add("in"));
+  };
+  window.playOutro = () => { ["o1", "o2", "o3", "o4", "o5"].forEach((id, i) => { $(id).className = "pop"; at(300 + i * 1500, () => $(id).classList.add("in")); }); };
+</script>
+</body>
+</html>

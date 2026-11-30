@@ -10,3 +10,6 @@ data/photos/
 .DS_Store
 
 .vercel
+video/out/
+video/*.wav
+launch-video-output/launch.mp4
