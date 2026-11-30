@@ -18,7 +18,7 @@ def ask(transcript, confidence=0.9, lang="te", context=None):
 
 def test_health():
     d = client.get("/api/health").json()
-    assert d["status"] == "ok" and d["kb_entries"] >= 27 and d["stt"] == "browser"
+    assert d["status"] == "ok" and d["kb_entries"] >= 27 and d["stt"] in ("browser", "sarvam")  # sarvam only when a key is set
 
 
 def test_demo1_early_blight():
