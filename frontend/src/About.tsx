@@ -20,7 +20,7 @@ export default function About() {
         <h2 className="mt-2 text-3xl font-extrabold leading-tight sm:text-5xl">Say what is wrong with your crop.<br />Hear what to do today.</h2>
         <p className="mt-3 max-w-2xl text-lg text-green-50">Speak in Telugu, Hindi, Tamil or English and get a short spoken answer: what it likely is, what to do, what to avoid. When it is not sure, a human extension officer replies by voice note. The farmer never types.</p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link to="/?demo=1" className={`${ext} bg-amber-400 text-green-950`}>🎬 Try the live demo</Link>
+          <Link to="/?demo=tomato" className={`${ext} bg-amber-400 text-green-950`}>🎬 Try the live demo</Link>
           <Link to="/" className={`${ext} bg-white text-green-900`}>🎤 Open the voice app</Link>
           <a href={REPO} target="_blank" rel="noreferrer" className={`${ext} bg-white/15 ring-1 ring-white/60`}>⭐ View on GitHub</a>
           <a href={WORK_URL} className={`${ext} bg-white/15 ring-1 ring-white/60`}>✉️ Work with me</a>

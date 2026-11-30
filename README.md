@@ -4,7 +4,23 @@
 
 Built for *Build for Bharat, Round 2* · theme: **Livelihoods and small business** · pilot: tomato growers around Warangal, Telangana.
 
-> 📸 Screenshot placeholder: add `docs/screenshot-farmer.png` and `docs/screenshot-officer.png` after your first run.
+## Screenshots
+
+| Ask by voice (Telugu) | Spoken answer with the reasoning | Farm assistant chat (Gemini) |
+|---|---|---|
+| <img src="docs/screenshots/01-ask-home.png" width="260"> | <img src="docs/screenshots/02-farmer-answer.png" width="260"> | <img src="docs/screenshots/05-farm-assistant.png" width="260"> |
+
+| Crop library | Field weather | System status |
+|---|---|---|
+| <img src="docs/screenshots/03-crop-library.png" width="260"> | <img src="docs/screenshots/04-field-weather.png" width="260"> | <img src="docs/screenshots/07-system-status.png" width="260"> |
+
+**Extension officer desk** (urgent cases first, quick replies, voice-typed with Wispr Flow):
+
+<img src="docs/screenshots/08-officer-desk.png" width="640">
+
+**About page** with the Scaler × Wispr Flow section: [`docs/screenshots/06-about.png`](docs/screenshots/06-about.png)
+
+Try them without a microphone: open `/?demo=tomato` (spoken Telugu answer with rain context), `/?demo=chilli` (Telugu-English mix with a no-dose safety line) or `/?demo=noisy` (noisy field, officer escalation). In the chat, type `/sample` to load a demo farm.
 
 > ⚠️ **Demo data, not agronomic advice.** The knowledge base (`backend/data/kb.json`) is a 27-entry demo set (20 crop-specific, 7 general any-crop entries) written from general public extension knowledge. It must be reviewed by an agronomist before real use. The app never outputs pesticide names, doses or mixing ratios.
 

@@ -19,11 +19,22 @@ const CTX_KEY = "kv-farm-ctx";
 const LOC_KEY = "kv-loc";
 const emptyCtx = (): FarmCtx => ({ profile: {}, docs: [] });
 
+/** A made-up demo farm so anyone can try the assistant without typing their own data. */
+const SAMPLE: FarmCtx = {
+  profile: {
+    farmName: "Sample farm (demo)", location_name: "Warangal", crop: "tomato", variety: "hybrid", area_acres: 1.5, sowing_date: "2026-10-20", irrigation: "drip",
+    soil: { ph: 5.8, nitrogen: "low", phosphorus: "medium", potassium: "high", organic_carbon: "0.45 %", texture: "red soil" },
+    ndvi: { value: 0.46, date: "2026-11-28", series: [{ date: "2026-11-14", value: 0.58 }, { date: "2026-11-21", value: 0.52 }, { date: "2026-11-28", value: 0.46 }] },
+  },
+  docs: [],
+};
+
 const COMMANDS: { cmd: string; desc: string }[] = [
   { cmd: "/upload", desc: "Add a soil report, NDVI data, photo or farm details" },
   { cmd: "/profile", desc: "Edit farm, soil and NDVI details by hand" },
   { cmd: "/ph", desc: "Quick set soil pH, for example /ph 6.2" },
   { cmd: "/ndvi", desc: "Quick set NDVI, for example /ndvi 0.58" },
+  { cmd: "/sample", desc: "Load a demo farm (tomato, pH 5.8, NDVI 0.46) to try the assistant" },
   { cmd: "/weather", desc: "Show live field conditions here" },
   { cmd: "/context", desc: "Show everything I know about your farm" },
   { cmd: "/clear", desc: "Clear this chat" },
@@ -113,6 +124,19 @@ export default function Chat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // links like /chat?sample=1&ask=Should%20I%20irrigate%20today%3F load the demo farm and ask straight away
+  const [autoAsk, setAutoAsk] = useState<string | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("sample")) setCtx(SAMPLE);
+    if (q.get("ask")) setAutoAsk(q.get("ask"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (autoAsk && !busy) { const t = autoAsk; setAutoAsk(null); window.setTimeout(() => void send(t), 400); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAsk, ctx]);
+
   const p = ctx.profile;
   const pct = completeness(p);
   const hints = useMemo(() => (input.startsWith("/") ? COMMANDS.filter((c) => c.cmd.startsWith(input.split(" ")[0].toLowerCase())) : []), [input]);
@@ -148,6 +172,10 @@ export default function Chat() {
       case "/weather":
         if (!fw?.ok) { push({ role: "sys", text: "Live field data is not available right now." }); break; }
         push({ role: "sys", text: `📍 ${fw.is_default ? "Warangal (default)" : `${fw.lat?.toFixed(2)}, ${fw.lon?.toFixed(2)}`}\n- Now: ${fw.temp_c} °C, humidity ${fw.humidity}%, wind ${fw.wind_kmh} km/h\n- Soil moisture: ${fw.soil_moisture ?? "n/a"} m³/m³, soil temp ${fw.soil_temp_c ?? "n/a"} °C\n- Rain: last 3 days ${fw.rain_past_mm} mm, next 3 days ${fw.rain_next_mm} mm\n- Evapotranspiration next 3 days: ${fw.et0_next_mm} mm` });
+        break;
+      case "/sample":
+        setCtx(SAMPLE);
+        push({ role: "sys", text: "Loaded a demo farm: tomato, 1.5 acres, drip, soil pH 5.8, low nitrogen, NDVI falling from 0.58 to 0.46. Now ask anything, for example: Should I irrigate today?" });
         break;
       case "/context": {
         const lines = [
@@ -311,7 +339,7 @@ export default function Chat() {
         {hints.length > 0 && (
           <div className="mb-2 max-h-40 overflow-y-auto rounded-2xl bg-white shadow ring-1 ring-slate-200">
             {hints.map((h) => (
-              <button key={h.cmd} onClick={() => (["/upload", "/profile", "/weather", "/context", "/clear", "/reset", "/help"].includes(h.cmd) ? void send(h.cmd) : setInput(h.cmd + " "))}
+              <button key={h.cmd} onClick={() => (["/upload", "/profile", "/sample", "/weather", "/context", "/clear", "/reset", "/help"].includes(h.cmd) ? void send(h.cmd) : setInput(h.cmd + " "))}
                 className="flex w-full items-baseline gap-2 border-b border-slate-100 px-3 py-2 text-left last:border-0 active:bg-green-50">
                 <b className="text-green-800">{h.cmd}</b><span className="text-sm text-slate-600">{h.desc}</span>
               </button>
@@ -453,6 +481,7 @@ function FarmSheet({ start, ctx, setCtx, loc, onLocation, onClose, onNote }: { s
               <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={3} placeholder="pH 6.4, N low, P medium, K high. NDVI 21 Nov 0.55, 28 Nov 0.48" className={input} />
               <button onClick={() => void handlePaste()} disabled={busy || !paste.trim()} className="mt-1 w-full rounded-xl bg-green-700 py-2.5 font-extrabold text-white disabled:opacity-40">Read it</button>
             </div>
+            <button onClick={() => { setCtx(() => SAMPLE); onNote("Loaded a demo farm. Now ask anything about it."); onClose(); }} className="rounded-xl bg-amber-100 py-2.5 font-bold text-amber-950 ring-2 ring-amber-500">🧪 Try a sample farm (demo data)</button>
             <button onClick={onLocation} className="rounded-xl bg-white py-2.5 font-bold text-green-900 ring-2 ring-green-600">📍 {loc ? "Location saved (tap to refresh)" : "Use my location for live weather and soil moisture"}</button>
             {err && <div className="rounded-xl bg-amber-100 p-3 text-sm font-semibold text-amber-900">{err}</div>}
             {found && (

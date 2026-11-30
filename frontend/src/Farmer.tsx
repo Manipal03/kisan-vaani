@@ -135,7 +135,12 @@ export default function Farmer() {
 
   // opened from the About page's "Try the live demo" button
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("demo")) setDemoOpen(true);
+    const v = new URLSearchParams(window.location.search).get("demo");
+    if (!v) return;
+    const d = [...MAIN_DEMOS, ...MORE_DEMOS].find((x) => x.id === v);
+    if (d) window.setTimeout(() => runDemo(d), 500); // straight into a working demo
+    else setDemoOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ------------------------------------------------------------------ health + voices
