@@ -7,7 +7,7 @@ import {
 import { Health, NetworkError, getJson, isOnline, net, postForm, postJson } from "./api";
 import { QueueItem, queueAdd, queueAll, queueDelete } from "./offline";
 import { Demo, MAIN_DEMOS, MORE_DEMOS } from "./demos";
-import { BottomNav } from "./nav";
+import { AUTHOR, BottomNav, WORK_URL } from "./nav";
 
 const P = prompts as any;
 const line = (key: string, lang: SpeakLang): string => P[key]?.[lang] ?? P[key]?.en ?? "";
@@ -959,6 +959,9 @@ export default function Farmer() {
       <footer className="border-t border-green-200 bg-white/70 px-3 py-3 text-[11px] text-slate-600">
         <div className="mb-2 rounded-lg bg-amber-100 px-2 py-1 text-center font-semibold text-amber-900">
           Demo knowledge base · not agronomic advice · follow the label, wear gloves
+        </div>
+        <div className="mb-2 text-center">
+          Built by <b>{AUTHOR.name}</b> · <a className="underline" href={AUTHOR.linkedin} target="_blank" rel="noreferrer">LinkedIn</a> · <a className="underline" href={AUTHOR.x} target="_blank" rel="noreferrer">X</a> · <a className="underline" href={AUTHOR.github} target="_blank" rel="noreferrer">GitHub</a> · <a className="underline" href={WORK_URL}>Work with me</a>
         </div>
         <div className="flex flex-wrap gap-1">
           {[`STT: ${health?.stt === "sarvam" ? health.models?.stt : "browser"}`, `TTS: ${health?.tts === "sarvam" ? health.models?.tts : "browser"}`, `AI: ${health?.llm && health.llm !== "none" ? health.models?.llm : "rules"}`, "Weather: Open-Meteo", "KB: demo data"].map((x) => (

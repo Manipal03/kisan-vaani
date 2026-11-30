@@ -1,4 +1,4 @@
-import { CROP_EMOJI, Link, PILOT_URL, Page, REPO, useLang } from "./nav";
+import { AUTHOR, CROP_EMOJI, Link, PILOT_URL, Page, REPO, WORK_URL, useLang } from "./nav";
 
 const FAQ: [string, string][] = [
   ["Does it give pesticide names or doses?", "Never. Every answer says to follow the label and wear gloves. Dose or mixing questions are handed to a human extension officer."],
@@ -23,8 +23,10 @@ export default function About() {
           <Link to="/?demo=1" className={`${ext} bg-amber-400 text-green-950`}>🎬 Try the live demo</Link>
           <Link to="/" className={`${ext} bg-white text-green-900`}>🎤 Open the voice app</Link>
           <a href={REPO} target="_blank" rel="noreferrer" className={`${ext} bg-white/15 ring-1 ring-white/60`}>⭐ View on GitHub</a>
+          <a href={WORK_URL} className={`${ext} bg-white/15 ring-1 ring-white/60`}>✉️ Work with me</a>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2 text-sm font-bold text-green-100">
+        <div className="mt-4 text-sm font-semibold text-green-100">Built solo by <b>{AUTHOR.name}</b>, {AUTHOR.uni}</div>
+        <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold text-green-100">
           {["tomato", "chilli", "paddy", "cotton", "maize", "groundnut", "pulses", "brinjal", "okra", "onion", "potato", "banana", "mango", "coconut"].map((c) => (
             <span key={c} className="rounded-full bg-white/15 px-3 py-1">{CROP_EMOJI[c]} {c}</span>
           ))}
@@ -95,6 +97,29 @@ export default function About() {
         <p className="mt-4 text-xs text-violet-200">An independent entry built for the challenge. Not an official product of Scaler or Wispr Flow.</p>
       </section>
 
+      {/* the builder */}
+      <section className="overflow-hidden rounded-3xl bg-white p-6 shadow ring-1 ring-slate-200 sm:p-8">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-700 to-emerald-500 text-3xl font-extrabold text-white shadow">SM</div>
+          <div className="min-w-0">
+            <div className="text-xs font-extrabold uppercase tracking-widest text-slate-500">Meet the builder</div>
+            <h2 className="text-2xl font-extrabold text-green-950">{AUTHOR.name}</h2>
+            <div className="text-slate-600">{AUTHOR.uni} · solo entry, Build for Bharat Round 2</div>
+          </div>
+        </div>
+        <p className="mt-4 text-lg text-slate-700">
+          I built Kisan Vaani end to end: the voice flow, the knowledge base, the Telugu, Hindi, Tamil and English prompts, the officer desk and this site.
+          If you run an FPO, a KVK or an agri programme, or you are hiring or building in voice AI for India, I would like to hear from you.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a href={WORK_URL} className="inline-flex items-center gap-2 rounded-2xl bg-green-800 px-5 py-3 text-lg font-extrabold text-white shadow active:scale-95">✉️ Work with me</a>
+          <a href={AUTHOR.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-sky-700 px-5 py-3 text-lg font-extrabold text-white shadow active:scale-95">in LinkedIn</a>
+          <a href={AUTHOR.x} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-lg font-extrabold text-white shadow active:scale-95">𝕏 Follow on X</a>
+          <a href={AUTHOR.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-lg font-extrabold text-slate-900 shadow ring-2 ring-slate-300 active:scale-95">GitHub @Manipal03</a>
+        </div>
+        <div className="mt-3 text-sm text-slate-500">Email: <a className="underline" href={WORK_URL}>{AUTHOR.email}</a></div>
+      </section>
+
       {/* explore */}
       <section>
         <h2 className="mb-3 text-2xl font-extrabold text-green-950">Explore</h2>
@@ -119,7 +144,13 @@ export default function About() {
       </section>
 
       <footer className="mb-4 rounded-2xl bg-white/70 p-4 text-center text-sm text-slate-600">
-        <div className="font-bold text-green-900">Kisan Vaani · built by Sabhavat Manipal, SR University · MIT licence</div>
+        <div className="font-bold text-green-900">Kisan Vaani · built by {AUTHOR.name}, {AUTHOR.uni} · MIT licence</div>
+        <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 underline">
+          <a href={AUTHOR.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href={AUTHOR.x} target="_blank" rel="noreferrer">X</a>
+          <a href={AUTHOR.github} target="_blank" rel="noreferrer">GitHub</a>
+          <a href={WORK_URL}>Email</a>
+        </div>
         <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 underline">
           <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>
           <a href={REPO + "/blob/main/docs/Kisan-Vaani-Pitch-Deck.pdf"} target="_blank" rel="noreferrer">Pitch deck (PDF)</a>

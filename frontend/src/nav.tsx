@@ -7,6 +7,18 @@ const P = prompts as any;
 export const ui = (key: string, lang: Lang): string => P.ui[key]?.[lang] ?? P.ui[key]?.en ?? "";
 
 export const REPO = "https://github.com/Manipal03/kisan-vaani";
+export const AUTHOR = {
+  name: "Sabhavat Manipal",
+  uni: "SR University",
+  github: "https://github.com/Manipal03",
+  linkedin: "https://www.linkedin.com/in/manipalsabhavat/",
+  x: "https://x.com/ManipalSabhavat",
+  email: "manipalsabhavat@gmail.com",
+};
+export const WORK_URL =
+  "mailto:" + AUTHOR.email + "?subject=" + encodeURIComponent("Kisan Vaani: let's work together") +
+  "&body=" + encodeURIComponent("Hi Manipal,\n\nI saw Kisan Vaani and would like to talk about:\n\n");
+
 export const PILOT_URL =
   REPO + "/issues/new?title=" + encodeURIComponent("Pilot request: Kisan Vaani") +
   "&body=" + encodeURIComponent("Organisation (FPO / KVK / department):\nDistrict and state:\nCrops and languages:\nApprox. number of farmers:\nWhat you would like to try:\n");

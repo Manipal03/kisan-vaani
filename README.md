@@ -179,6 +179,17 @@ A root `Dockerfile` builds the frontend and serves it from the API in a single c
 * Open-Meteo is free for non-commercial use; a commercial launch needs a paid plan or another weather source.
 * No authentication, rate limiting or personal-data protection yet. Photos and transcripts are stored in the Docker volume.
 
+## Built by
+
+**Sabhavat Manipal**, SR University. Solo entry for Build for Bharat Round 2 (Scaler × Wispr Flow).
+
+* ✉️ Work with me: [manipalsabhavat@gmail.com](mailto:manipalsabhavat@gmail.com)
+* LinkedIn: https://www.linkedin.com/in/manipalsabhavat/
+* X: https://x.com/ManipalSabhavat
+* GitHub: https://github.com/Manipal03
+
+FPOs, KVKs and agri programmes: [request a pilot](https://github.com/Manipal03/kisan-vaani/issues/new?title=Pilot%20request%3A%20Kisan%20Vaani).
+
 ## License
 
 MIT, see `LICENSE`.

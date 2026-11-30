@@ -158,7 +158,9 @@ Three one-tap demo scenarios run the real pipeline for judges without a micropho
 
 **Later:** multi-district knowledge base, price and weather alerts, more languages (Kannada, Marathi).
 
-**Team:** solo builder Sabhavat Manipal, SR University. Built the app, the Telugu, Hindi and Tamil prompt set, the knowledge-base structure and this deck.
+**Team:** solo builder Sabhavat Manipal, SR University. Built the app, the Telugu, Hindi, Tamil and English prompt set, the knowledge-base structure and this deck.
+
+**Contact:** manipalsabhavat@gmail.com · LinkedIn https://www.linkedin.com/in/manipalsabhavat/ · X https://x.com/ManipalSabhavat · GitHub https://github.com/Manipal03
 
 **Ask:** introductions to a Warangal FPO and a PJTSAU or KVK extension officer for the pilot.
 
