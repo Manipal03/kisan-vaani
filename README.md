@@ -13,6 +13,7 @@ Built for *Build for Bharat, Round 2* · theme: **Livelihoods and small business
 | Page | What it is |
 |---|---|
 | `/` Ask | The voice screen: big microphone, 4 languages (Telugu, Hindi, Tamil, English), photo, reply card, diary, 🎬 Demo |
+| `/chat` Farm assistant | A Gemini chat that knows your farm. Type `/upload` to add a soil report, NDVI data, photo or farm details; it also pulls live weather, soil moisture and evapotranspiration for your location. Voice in (mic) and voice out (🔊), 4 languages, slash commands (`/ph`, `/ndvi`, `/weather`, `/context`, `/help`) |
 | `/crops` Crop library | All 27 problems by crop, searchable, in 4 languages, with a 🔊 button to hear each one |
 | `/weather` Field weather | Rain for the past 3 and next 3 days at the farmer's location (Warangal by default) with a plain-language note |
 | `/about` About | Landing page: problem, how it works, safety, FAQ, and the **Scaler × Wispr Flow** section with buttons (Try the live demo, Get Wispr Flow, View on GitHub, Request a pilot) |

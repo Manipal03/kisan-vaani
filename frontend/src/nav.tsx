@@ -70,19 +70,19 @@ export function useLang(): [Lang, (l: Lang) => void] {
 }
 
 const TABS: [string, string, string][] = [
-  ["/", "🎤", "nav_ask"], ["/crops", "📚", "nav_crops"], ["/weather", "🌦", "nav_weather"], ["/about", "ℹ️", "nav_about"], ["/status", "⚙️", "nav_status"],
+  ["/", "🎤", "nav_ask"], ["/chat", "💬", "nav_chat"], ["/crops", "📚", "nav_crops"], ["/weather", "🌦", "nav_weather"], ["/about", "ℹ️", "nav_about"], ["/status", "⚙️", "nav_status"],
 ];
 
 export function BottomNav({ lang }: { lang: Lang }) {
   const path = usePath();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-green-200 bg-white/95 backdrop-blur" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-      <div className="mx-auto grid max-w-md grid-cols-5">
+      <div className="mx-auto grid max-w-md grid-cols-6">
         {TABS.map(([to, icon, key]) => {
           const active = to === "/" ? path === "/" : path.startsWith(to);
           return (
-            <Link key={to} to={to} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold ${active ? "text-green-800" : "text-slate-500"}`}>
-              <span className={`flex h-8 w-12 items-center justify-center rounded-full text-xl ${active ? "bg-green-100" : ""}`}>{icon}</span>
+            <Link key={to} to={to} className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold ${active ? "text-green-800" : "text-slate-500"}`}>
+              <span className={`flex h-8 w-10 items-center justify-center rounded-full text-xl ${active ? "bg-green-100" : ""}`}>{icon}</span>
               {ui(key, lang)}
             </Link>
           );

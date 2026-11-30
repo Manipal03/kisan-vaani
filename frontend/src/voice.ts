@@ -25,6 +25,18 @@ export interface ListenResult {
 
 export const providers = { stt: "browser" as "browser" | "sarvam", tts: "browser" as "browser" | "sarvam" };
 
+let providersReady: Promise<void> | null = null;
+/** Ask the API which speech providers are active (Sarvam or the browser). Every page that speaks or listens calls this once. */
+export function ensureProviders(): Promise<void> {
+  if (!providersReady) {
+    providersReady = fetch("/api/health")
+      .then((r) => r.json())
+      .then((h) => { providers.stt = h.stt; providers.tts = h.tts; })
+      .catch(() => { providersReady = null; });
+  }
+  return providersReady;
+}
+
 // ---------- mock queue: demo mode injects transcripts here instead of using the mic ----------
 const mockQueue: ListenResult[] = [];
 export function queueMock(...r: ListenResult[]) {
@@ -143,6 +155,7 @@ async function speakSarvam(text: string, lang: SpeakLang, rate: number): Promise
 }
 
 export async function speak(text: string, lang: SpeakLang, rate = 1): Promise<SpeakResult> {
+  await ensureProviders();
   stopSpeaking();
   if (providers.tts === "sarvam") {
     try {

@@ -7,7 +7,7 @@ Kisan Vaani **works without any key**. Add keys only to upgrade it:
 | `SARVAM_API_KEY` | Natural Telugu / Hindi / Tamil **voice** (text to speech) and **speech recognition** with automatic language detection | Browser voices and browser speech recognition |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` **or** `ANTHROPIC_API_KEY` (one is enough) | Understands messy or code-mixed sentences, **translates the officer's reply** into the farmer's language, adds a one-line **photo note** for the officer | Rules engine, officer picks the reply language |
 
-You can set any combination; for the LLM, **one** of Gemini, Groq or Claude is enough. The LLM never writes advice: it only picks crop and symptom terms from our vocabulary, and every answer still comes from `backend/data/kb.json`.
+The **Farm assistant chat (`/chat`)** and reading uploaded reports need an LLM key; Gemini is best because it also reads PDFs and photos. You can set any combination; for the LLM, **one** of Gemini, Groq or Claude is enough. The LLM never writes advice: it only picks crop and symptom terms from our vocabulary, and every answer still comes from `backend/data/kb.json`.
 
 > 🔒 **Keys are secrets.** Put them only in your local `.env` file (already in `.gitignore`). Never paste them into chats, screenshots, issues or the video. If one leaks, delete it in the provider's console and make a new one.
 

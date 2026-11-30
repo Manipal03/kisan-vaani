@@ -59,6 +59,15 @@ def test_safety_and_offtopic():
     assert ask("tomato leaves spots, whole field is affected")["prompt"] == "widespread"
 
 
+def test_chat_without_a_key_is_graceful():
+    providers.llm_name = lambda: None  # pretend no LLM key is set
+    r = client.post("/api/chat", json={"messages": [{"role": "user", "text": "hi"}], "lang": "en"})
+    assert r.status_code == 200 and r.json()["available"] is False
+    assert client.post("/api/context/extract", data={"text": "pH 6"}).json()["available"] is False
+    fw = client.get("/api/kb").json()
+    assert len(fw["entries"]) >= 27
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -123,8 +123,8 @@ export default function About() {
       {/* explore */}
       <section>
         <h2 className="mb-3 text-2xl font-extrabold text-green-950">Explore</h2>
-        <div className="grid gap-3 sm:grid-cols-4">
-          {[["/", "🎤", "Ask by voice", "The main screen"], ["/crops", "📚", "Crop library", "27 problems in 4 languages"], ["/weather", "🌦", "Field weather", "Rain, past and next 3 days"], ["/status", "⚙️", "System status", "Live providers and key test"]].map(([to, i, t, d]) => (
+        <div className="grid gap-3 sm:grid-cols-5">
+          {[["/", "🎤", "Ask by voice", "The main screen"], ["/chat", "💬", "Farm assistant", "Gemini chat that knows your soil, NDVI and weather"], ["/crops", "📚", "Crop library", "27 problems in 4 languages"], ["/weather", "🌦", "Field weather", "Rain, past and next 3 days"], ["/status", "⚙️", "System status", "Live providers and key test"]].map(([to, i, t, d]) => (
             <Link key={to} to={to} className="rounded-3xl bg-white p-5 shadow ring-1 ring-slate-200 active:bg-green-50"><div className="text-3xl">{i}</div><div className="text-lg font-extrabold">{t}</div><div className="text-sm text-slate-600">{d}</div></Link>
           ))}
         </div>

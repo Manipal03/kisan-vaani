@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
 import About from "./About";
+import Chat from "./Chat";
 import Crops from "./Crops";
 import Farmer from "./Farmer";
 import Officer from "./Officer";
@@ -13,6 +14,7 @@ import { usePath } from "./nav";
 function App() {
   const path = usePath();
   if (path.startsWith("/officer")) return <Officer />;
+  if (path.startsWith("/chat")) return <Chat />;
   if (path.startsWith("/crops")) return <Crops />;
   if (path.startsWith("/weather")) return <Weather />;
   if (path.startsWith("/about")) return <About />;

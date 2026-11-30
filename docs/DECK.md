@@ -52,7 +52,7 @@ Speak your crop problem in **Telugu, Hindi, Tamil or English** and hear a short 
 
 ## 4. What is built and working today (same as the repo, the video and the demo)
 
-* **Pages:** Ask (voice), Crop library (27 problems, 4 languages, tap to hear), Field weather, About (with Scaler × Wispr Flow section and calls to action), System status (live providers and key test), Officer desk.
+* **Pages:** Ask (voice), Farm assistant (Gemini chat that uses the farmer's own soil, NDVI, crop, location and live weather, with voice in and out), Crop library (27 problems, 4 languages, tap to hear), Field weather, About (with Scaler × Wispr Flow section and calls to action), System status (live providers and key test), Officer desk.
 * **Farmer screen:** big microphone, language chips (Telugu default, Hindi, Tamil, English), transcript in the farmer's script with replay, 🔍 ✅ ⛔ reply card, Repeat, Slower (speech rate 0.75), Talk to an officer, camera, and an on-phone diary of past advice.
 * **Reply detail:** how sure the app is (match score), why (the matched symptoms), local rain for the past and next 3 days, what to re-check tomorrow, when to call an officer.
 * **Voice flow:** spoken greeting on first tap, auto-stop after 1.5 s of silence, at most 3 follow-up or confirmation questions, "Let me check" after 3 s, spoken yes/no (avunu/kaadu, haan/nahi, aamaa/illai), barge-in.

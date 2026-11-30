@@ -7,6 +7,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+import chat as chat_mod
 import database as db
 import providers
 import understand as u
@@ -43,6 +44,37 @@ def health():
                     "claude": providers.settings()["anthropic_model"]}.get(llm, "none"),
         },
     }
+
+
+class ChatIn(BaseModel):
+    messages: list[dict]
+    context: dict = {}
+    lang: str = "te"
+    lat: float | None = None
+    lon: float | None = None
+    images: list[str] = []
+
+
+@app.post("/api/chat")
+def chat(body: ChatIn):
+    """Context-aware farm chat. The farmer's uploaded context and live field data are added on the server."""
+    return chat_mod.chat_reply(body.model_dump())
+
+
+@app.post("/api/context/extract")
+async def context_extract(file: UploadFile | None = File(None), text: str = Form("")):
+    """Read a soil report, NDVI file, farm-details file or photo and return structured farm context."""
+    data = await file.read() if file else None
+    if data and len(data) > 10 * 1024 * 1024:
+        raise HTTPException(413, "file too large")
+    return chat_mod.extract_context(data, (file.content_type if file else "") or "", (file.filename if file else "") or "", text)
+
+
+@app.get("/api/field-weather")
+def field_weather(lat: float | None = None, lon: float | None = None):
+    use_lat = lat if lat is not None else providers.DEFAULT_LAT
+    use_lon = lon if lon is not None else providers.DEFAULT_LON
+    return {**providers.field_weather(use_lat, use_lon), "lat": use_lat, "lon": use_lon, "is_default": lat is None}
 
 
 @app.get("/api/kb")

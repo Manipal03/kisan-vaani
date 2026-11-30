@@ -286,6 +286,85 @@ def vision_extract(image_bytes: bytes):
         return None
 
 
+# ------------------------------------------------------------------ chat helpers (Gemini multi-turn, live field data)
+
+def gemini_generate(contents: list, system: str | None = None, want_json: bool = False, max_tokens: int = 3072):
+    """Multi-turn Gemini call with an optional system instruction. Returns (text, error)."""
+    key = os.getenv("GEMINI_API_KEY", "")
+    body: dict = {"contents": contents, "generationConfig": {"temperature": 0.3, "maxOutputTokens": max_tokens}}
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
+    if want_json:
+        body["generationConfig"]["responseMimeType"] = "application/json"
+    models = []
+    for m in [_gemini_working.get("m"), settings()["gemini_model"], *GEMINI_FALLBACKS]:
+        if m and m not in models:
+            models.append(m)
+    last = "no model tried"
+    for m in models:
+        try:
+            r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                           headers={"x-goog-api-key": key}, json=body, timeout=40.0)
+        except Exception as e:
+            return None, f"network: {type(e).__name__}"
+        if r.status_code == 200:
+            try:
+                _gemini_working["m"] = m
+                return r.json()["candidates"][0]["content"]["parts"][0]["text"], None
+            except Exception:
+                last = "unexpected response shape"
+                continue
+        last = f"{m}: {_err(r)}"
+        if r.status_code in (401, 403, 429) or "API key not valid" in r.text:
+            return None, last
+    return None, last
+
+
+_fw_cache: dict = {}
+
+
+def field_weather(lat: float, lon: float) -> dict:
+    """Live field conditions from Open-Meteo (no key): air, soil moisture and temperature, evapotranspiration, rain."""
+    key = (round(lat, 2), round(lon, 2))
+    hit = _fw_cache.get(key)
+    if hit and time.time() - hit[0] < 1200:
+        return hit[1]
+    try:
+        r = httpx.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={"latitude": lat, "longitude": lon,
+                    "current": "temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation",
+                    "hourly": "soil_moisture_0_to_7cm,soil_temperature_0cm",
+                    "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration",
+                    "past_days": 3, "forecast_days": 4, "timezone": "auto"},
+            timeout=6.0,
+        )
+        r.raise_for_status()
+        d = r.json()
+        cur = d["current"]
+        hour = cur["time"][:13]
+        idx = next((i for i, t in enumerate(d["hourly"]["time"]) if t.startswith(hour)), None)
+
+        def at(name):
+            arr = d["hourly"].get(name) or []
+            return arr[idx] if idx is not None and idx < len(arr) else None
+
+        dly = d["daily"]
+        rain = [x or 0.0 for x in dly["precipitation_sum"]]
+        et0 = [x or 0.0 for x in dly["et0_fao_evapotranspiration"]]
+        out = {
+            "ok": True, "temp_c": cur["temperature_2m"], "humidity": cur["relative_humidity_2m"], "wind_kmh": cur["wind_speed_10m"],
+            "soil_moisture": at("soil_moisture_0_to_7cm"), "soil_temp_c": at("soil_temperature_0cm"),
+            "elevation_m": d.get("elevation"), "rain_past_mm": round(sum(rain[0:3]), 1), "rain_next_mm": round(sum(rain[4:7]), 1),
+            "tmax_next": round(max(dly["temperature_2m_max"][4:7]), 1), "tmin_next": round(min(dly["temperature_2m_min"][4:7]), 1),
+            "et0_next_mm": round(sum(et0[4:7]), 1), "timezone": d.get("timezone"),
+        }
+    except Exception as e:
+        out = {"ok": False, "error": type(e).__name__}
+    _fw_cache[key] = (time.time(), out)
+    return out
+
+
 # ------------------------------------------------------------------ Sarvam voice (optional)
 
 def _sarvam_headers():
