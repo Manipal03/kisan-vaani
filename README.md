@@ -181,7 +181,7 @@ docker compose run --rm api python -m pytest -q
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FManipal03%2Fkisan-vaani)
 
-The repo includes  and , so Vercel serves the frontend as static files and the FastAPI backend as a serverless function. Add an Upstash Redis integration (free) so the officer desk keeps its cases. Step by step: [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md).
+The repo includes `vercel.json` and `api/index.py`, so Vercel serves the frontend as static files and the FastAPI backend as a serverless function. Add an Upstash Redis integration (free) so the officer desk keeps its cases. Step by step: [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md).
 
 ## One-click deploy on Render (alternative)
 
