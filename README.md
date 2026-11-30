@@ -8,6 +8,16 @@ Built for *Build for Bharat, Round 2* · theme: **Livelihoods and small business
 
 > ⚠️ **Demo data, not agronomic advice.** The knowledge base (`backend/data/kb.json`) is a 27-entry demo set (20 crop-specific, 7 general any-crop entries) written from general public extension knowledge. It must be reviewed by an agronomist before real use. The app never outputs pesticide names, doses or mixing ratios.
 
+## For the judges: how this maps to the criteria
+
+| Criterion | Where to look |
+|---|---|
+| Problem size, urgency, reach | `docs/Kisan-Vaani-Pitch-Deck.pdf` (14 pages of text, every figure cited), source text in `docs/DECK.md` |
+| Truly voice-first | One microphone button; input is by voice only. 🎬 Demo injects transcripts into the *same* voice pipeline for judges without a mic |
+| Working build, code written for this | `docker compose up --build`, no `.env`, no keys. All code is original to this repo: `backend/understand.py` (extractor, scoring, decisions), `frontend/src/Farmer.tsx` (voice state machine), `voice.ts`, `offline.ts`, `Officer.tsx`, plus the hand-written knowledge base, synonym map and Telugu/Hindi/Tamil prompt set |
+| Deck, code, video and app match | `docs/SUBMISSION_CHECKLIST.md` maps each claim to the code; deck slide 4 lists only what is built |
+| Third-party pieces (not our code) | React, Vite, Tailwind, FastAPI, SQLite, nginx; browser Web Speech API; Open-Meteo; optional Sarvam, Gemini, Claude; Wispr Flow for officer dictation. All behind small interfaces with fallbacks, listed with cost and risk in deck slide 10 |
+
 ## What makes it different
 
 * **Built for the farmer's ear, not the screen.** Every fixed spoken line exists in Telugu, Hindi and Tamil (`frontend/src/i18n/prompts.json`), written as natural spoken language, not translated UI text. At most 3 questions per conversation, then an answer.
