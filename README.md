@@ -8,6 +8,16 @@ Built for *Build for Bharat, Round 2* · theme: **Livelihoods and small business
 
 > ⚠️ **Demo data, not agronomic advice.** The knowledge base (`backend/data/kb.json`) is a 27-entry demo set (20 crop-specific, 7 general any-crop entries) written from general public extension knowledge. It must be reviewed by an agronomist before real use. The app never outputs pesticide names, doses or mixing ratios.
 
+## What makes it different
+
+* **Built for the farmer's ear, not the screen.** Every fixed spoken line exists in Telugu, Hindi and Tamil (`frontend/src/i18n/prompts.json`), written as natural spoken language, not translated UI text. At most 3 questions per conversation, then an answer.
+* **Every answer shows its working.** The reply card has the three spoken lines (🔍 ✅ ⛔) plus a detail layer: *how sure I am* (match score), *why I think so* (the symptoms it matched, in the farmer's script), local rain for the past and next 3 days, what to re-check tomorrow and when to call the officer. Demo mode adds a full step-by-step decision trace.
+* **It knows what it does not know.** Weak match, unknown crop, whole field affected, or any dose question goes to a human, with the transcript, photo, location and *what the app understood* already attached. Anything outside the crop-specific entries gets clearly labelled general advice, never a guess presented as fact.
+* **Safe by construction.** No pesticide names, doses or mixing ratios exist anywhere in the data. The LLM, when used, can only pick from our vocabulary, never write advice.
+* **A human in the loop who also never types.** The officer desk ranks urgent cases first, offers one-tap quick replies in the farmer's language, and takes voice-typed replies (Wispr Flow).
+* **Made for bad networks.** Installable web app whose shell works offline, an IndexedDB queue that sends and speaks the answer when the network returns, and a private on-phone **diary** of past problems and advice.
+* **Works for any crop.** 7 crops with specific advice, 11 more with general advice.
+
 ## The problem
 
 A farmer with 1 to 3 acres sees spots on tomato leaves. The nearest extension officer is far away, the farmer reads slowly or not at all, the shop owner recommends whatever he stocks, and a wrong spray costs a season's income. They can speak their problem easily. They cannot type it, search it, or fill a form. So the whole product is one big microphone button.
@@ -106,7 +116,7 @@ flowchart LR
 
 ### Officer view (`/officer`)
 
-No login (it is a prototype). Lists escalations with time, language, transcript, photo thumbnail, crop, location, reason and status. The officer types, or dictates with **Wispr Flow** (OS-level dictation into the normal textarea), and sends. With an LLM key the reply is translated into the farmer's language; without one the officer picks the reply language and sees "translation key not set — reply in the farmer's language". The farmer screen polls every 5 s and shows a **🎙 Officer replied** bubble that plays through TTS.
+No login (it is a prototype). A desk with open / urgent / replied counts and average reply time. Each case shows time, language, transcript, photo, crop, a map link, why it was escalated, **the fields the app extracted and its decision trace**, and status. Urgent cases (dose questions, whole field affected) sort first. One-tap quick replies (visit tomorrow, clearer photo, do not spray yet, bring a sample to KVK, watch and report) fill the box in the farmer's language. The officer types, or dictates with **Wispr Flow** (OS-level dictation into the normal textarea), and sends. With an LLM key the reply is translated into the farmer's language; without one the officer picks the reply language and sees "translation key not set — reply in the farmer's language". The farmer screen polls every 5 s and shows a **🎙 Officer replied** bubble that plays through TTS.
 
 ## Demo instructions
 

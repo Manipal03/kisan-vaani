@@ -27,17 +27,20 @@ def init():
                 status TEXT DEFAULT 'open',
                 reply_text TEXT, reply_lang TEXT, reply_original TEXT, replied_at TEXT)"""
         )
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(escalations)")]
+        if "summary" not in cols:  # what the app understood, shown to the officer (JSON text)
+            c.execute("ALTER TABLE escalations ADD COLUMN summary TEXT")
 
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def create(device_id, lang, transcript, crop, lat, lon, reason, photo_bytes=None, photo_note=None) -> int:
+def create(device_id, lang, transcript, crop, lat, lon, reason, photo_bytes=None, photo_note=None, summary=None) -> int:
     with _conn() as c:
         cur = c.execute(
-            "INSERT INTO escalations (device_id, created_at, lang, transcript, crop, lat, lon, reason, photo_note) VALUES (?,?,?,?,?,?,?,?,?)",
-            (device_id, now(), lang, transcript, crop, lat, lon, reason, photo_note),
+            "INSERT INTO escalations (device_id, created_at, lang, transcript, crop, lat, lon, reason, photo_note, summary) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (device_id, now(), lang, transcript, crop, lat, lon, reason, photo_note, summary),
         )
         esc_id = cur.lastrowid
         if photo_bytes:

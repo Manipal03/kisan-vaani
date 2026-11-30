@@ -21,6 +21,7 @@ export interface QueuedEscalation {
   lon: number | null;
   reason: string;
   photo?: Blob | null;
+  summary?: string;
 }
 
 export type QueueItem = (QueuedUnderstand | QueuedEscalation) & { id?: number; savedAt: number };

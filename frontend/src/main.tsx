@@ -10,3 +10,8 @@ const isOfficer = window.location.pathname.startsWith("/officer");
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>{isOfficer ? <Officer /> : <Farmer />}</React.StrictMode>
 );
+
+// Installable and usable offline: cache the app shell (production builds only).
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}

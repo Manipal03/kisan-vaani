@@ -91,13 +91,14 @@ async def create_escalation(
     lat: float | None = Form(None),
     lon: float | None = Form(None),
     reason: str = Form("farmer_request"),
+    summary: str = Form(""),
     photo: UploadFile | None = File(None),
 ):
     data = await photo.read() if photo else None
     if data and len(data) > 10 * 1024 * 1024:
         raise HTTPException(413, "photo too large")
     note = providers.vision_note(data) if data else None  # optional: only if an LLM key is set
-    esc_id = db.create(device_id, lang, transcript, crop, lat, lon, reason, data, note)
+    esc_id = db.create(device_id, lang, transcript, crop, lat, lon, reason, data, note, summary[:4000] or None)
     return {"id": esc_id}
 
 

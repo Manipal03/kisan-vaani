@@ -432,6 +432,10 @@ def understand(req: dict) -> dict:
     if entry.get("rain_matters"):
         rain_key = "rain_both" if past_wet and next_wet else "rain_past" if past_wet else "rain_next" if next_wet else None
     r = entry["reply"][lang]
+    sym_labels = SYN["labels"]["symptoms"]
+    matched = [sym_labels[t][lang] for t in SYMPTOM_PRIORITY if t in fields["symptoms"] and t in entry["symptoms"] and t in sym_labels]
+    if "brown_spots" in fields["symptoms"] and "spots" in fields["symptoms"] and len(matched) > 1:
+        matched = [m for m in matched if m != sym_labels["spots"][lang]]  # "brown spots" already says it
     trace.append({"step": "Decision", "detail": f"Match {top['score']:.2f} >= {MATCH_THRESHOLD}: answer from KB entry '{entry['id']}' ({entry['source']})."
                   + (" No crop-specific entry fits, so this is general advice for any crop." if entry.get("generic") else "")
                   + (f" Rain context added: {rain_key}." if rain_key else "")
@@ -441,6 +445,8 @@ def understand(req: dict) -> dict:
         "safety_key": "safety_spray" if fields["spray"] else None, "entry_id": entry["id"],
         "source": entry["source"], "score": top["score"], "crop": entry["crop"], "generic": bool(entry.get("generic")),
         "generic_key": "generic_note" if entry.get("generic") else None,
+        "matched": matched[:4], "sure": "high" if top["score"] >= 0.85 else "mid",
+        "crop_label": crop_label(fields["crop"], lang), "watch_entry": entry["id"],
     })
 
 

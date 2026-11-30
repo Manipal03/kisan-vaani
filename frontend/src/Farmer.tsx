@@ -31,7 +31,11 @@ function yesNo(text: string): "yes" | "no" | null {
 
 interface TraceStep { step: string; detail: string }
 interface Turn { id: number; demo: boolean; steps: TraceStep[] }
-interface Card { problem: string; today: string; avoid: string; safety: string; source: string; entryId: string; generic: boolean }
+interface Card {
+  problem: string; today: string; avoid: string; safety: string; source: string; entryId: string; generic: boolean;
+  matched?: string[]; sure?: "high" | "mid"; score?: number; rain?: { past: number; next: number } | null;
+}
+interface DiaryEntry { t: number; lang: Lang; transcript: string; problem: string; today: string; avoid: string; id: string; generic: boolean }
 interface Ctx { fields: any; asked: number; noise_fails: number; text: string; confirmed: boolean }
 interface VoiceNote { id: number; text: string; lang: SpeakLang }
 
@@ -90,6 +94,10 @@ export default function Farmer() {
   const [online, setOnline] = useState(navigator.onLine);
   const [bargeIn, setBargeIn] = useState(() => navigator.maxTouchPoints > 0);
   const [located, setLocated] = useState(false);
+  const [diary, setDiary] = useState<DiaryEntry[]>([]);
+  const [diaryOpen, setDiaryOpen] = useState(false);
+  const [openIds, setOpenIds] = useState<number[]>([]);
+  const [hideWait, setHideWait] = useState(false);
 
   // Mutable conversation state lives in refs so async voice flows always see the latest values.
   const langRef = useRef<Lang>(lang);
@@ -108,6 +116,7 @@ export default function Farmer() {
   const autoOfficer = useRef(false);
   const bargeRef = useRef(bargeIn);
   const turnId = useRef(0);
+  const lastRes = useRef<{ trace: TraceStep[]; match: unknown } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const device = useRef(deviceId());
 
@@ -315,6 +324,7 @@ export default function Farmer() {
     const live = () => my === epoch.current;
     setPhase("idle"); // thinking is over; say() and startTurn() set the next state
     ctx.current = { fields: res.fields, asked: res.asked, noise_fails: res.noise_fails, text: res.text, confirmed: false };
+    lastRes.current = { trace: res.trace, match: res.match ?? null };
     if (res.detected_lang && res.detected_lang !== langRef.current) setLang(res.detected_lang);
     setTraces((t) => [...t.slice(-5), { id: ++turnId.current, demo: demoMode.current, steps: res.trace }]);
     const L = langRef.current;
@@ -368,8 +378,12 @@ export default function Farmer() {
         const problem = [r.problem, rain].filter(Boolean).join(" ");
         const safety = r.safety_key ? line(r.safety_key, L) : "";
         const generic = r.generic_key ? line(r.generic_key, L) : "";
-        setCard({ problem, today: r.today, avoid: r.avoid, safety, source: r.source, entryId: r.entry_id, generic: !!generic });
         const w = res.weather;
+        setCard({
+          problem, today: r.today, avoid: r.avoid, safety, source: r.source, entryId: r.entry_id, generic: !!generic,
+          matched: r.matched, sure: r.sure, score: r.score, rain: w?.ok ? { past: w.past_mm, next: w.next_mm } : null,
+        });
+        addDiary({ t: Date.now(), lang: L, transcript: ctx.current.text || transcript, problem, today: r.today, avoid: r.avoid, id: r.entry_id, generic: !!generic });
         setWeatherChip(w?.ok ? `🌧 ${w.past_mm} mm ← → ${w.next_mm} mm` : "");
         lastReply.current = [generic, problem, r.today, r.avoid, safety].filter(Boolean);
         expect.current = "after_reply";
@@ -400,8 +414,13 @@ export default function Farmer() {
   async function doEscalate(reason: string, my: number) {
     setChoice(null);
     expect.current = null;
+    const summary = JSON.stringify({
+      fields: ctx.current.fields, match: lastRes.current?.match ?? null,
+      notes: (lastRes.current?.trace ?? []).map((x) => `${x.step}: ${x.detail}`),
+    });
+    setHideWait(false);
     const item = {
-      type: "escalation" as const, lang: langRef.current, transcript: ctx.current.text, crop: ctx.current.fields?.crop ?? "",
+      type: "escalation" as const, summary, lang: langRef.current, transcript: ctx.current.text, crop: ctx.current.fields?.crop ?? "",
       lat: loc.current?.lat ?? null, lon: loc.current?.lon ?? null, reason, photo: photo.current,
     };
     try {
@@ -411,6 +430,7 @@ export default function Farmer() {
       fd.append("transcript", item.transcript);
       fd.append("crop", item.crop);
       fd.append("reason", reason);
+      fd.append("summary", summary);
       if (item.lat != null) fd.append("lat", String(item.lat));
       if (item.lon != null) fd.append("lon", String(item.lon));
       if (photo.current) fd.append("photo", photo.current, "crop.jpg");
@@ -459,6 +479,7 @@ export default function Farmer() {
           fd.append("transcript", it.transcript);
           fd.append("crop", it.crop);
           fd.append("reason", it.reason);
+          fd.append("summary", it.summary ?? "");
           if (it.lat != null) fd.append("lat", String(it.lat));
           if (it.lon != null) fd.append("lon", String(it.lon));
           if (it.photo) fd.append("photo", it.photo, "crop.jpg");
@@ -501,6 +522,7 @@ export default function Farmer() {
       try {
         const d = await getJson<{ replies: { id: number; reply_text: string; reply_lang: SpeakLang }[]; open: number[] }>(`/api/replies?device_id=${device.current}`);
         setWaiting(d.open.length > 0);
+        setOpenIds(d.open);
         const s = seen();
         const fresh = d.replies.filter((r) => !s.includes(r.id));
         if (fresh.length) {
@@ -594,6 +616,26 @@ export default function Farmer() {
     void speak(LANGS[l].name, l);
   };
 
+  // ------------------------------------------------------------------ diary (kept on this phone only)
+  function readDiary(): DiaryEntry[] {
+    try { return JSON.parse(localStorage.getItem("kv-diary") || "[]"); } catch { return []; }
+  }
+  function addDiary(e: DiaryEntry) {
+    const list = [e, ...readDiary()].slice(0, 30);
+    setDiary(list);
+    try { localStorage.setItem("kv-diary", JSON.stringify(list)); } catch { /* storage blocked: fine */ }
+  }
+  function openDiaryEntry(e: DiaryEntry) {
+    epoch.current++;
+    stopSpeaking();
+    setDiaryOpen(false);
+    setLang(e.lang);
+    setTranscript(e.transcript);
+    setCard({ problem: e.problem, today: e.today, avoid: e.avoid, safety: "", source: "From your diary · " + new Date(e.t).toLocaleDateString(), entryId: e.id, generic: e.generic });
+    lastReply.current = [e.problem, e.today, e.avoid];
+    window.scrollTo({ top: 400, behavior: "smooth" });
+  }
+
   // ------------------------------------------------------------------ render
   const L = lang;
   const listening = phase === "listening";
@@ -602,6 +644,7 @@ export default function Farmer() {
   const sttOk = browserSttSupported() || providers.stt === "sarvam";
   const stateLabel = listening ? ui("listening", L) : thinking ? ui("thinking", L) : speaking ? "🔊" : ui("tap_to_speak", L);
   const empty = !transcript && !spoken && !card;
+  const pct = card?.score != null ? Math.round(card.score * 100) : null;
 
   return (
     <div className="mx-auto flex min-h-full max-w-md flex-col">
@@ -614,7 +657,7 @@ export default function Farmer() {
         <div className="bg-amber-400 px-3 py-2 text-center font-bold">⏳ {queued} · {ui("saved_offline", L)}</div>
       )}
 
-      <header className="sticky top-0 z-20 flex items-center justify-between bg-gradient-to-r from-green-900 to-emerald-700 px-4 py-3 text-white shadow-lg">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-r from-green-900 to-emerald-700 px-4 py-3 text-white shadow-lg">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-2xl shadow">🌾</div>
           <div>
@@ -622,10 +665,16 @@ export default function Farmer() {
             <div className="mt-0.5 text-[13px] text-green-100">కిసాన్ వాణి · किसान वाणी</div>
           </div>
         </div>
-        <button data-nogreet onClick={() => setDemoOpen(true)}
-          className="rounded-full bg-white/15 px-4 py-2 text-base font-bold ring-1 ring-white/50 active:bg-white/30">
-          🎬 {ui("demo", L)}
-        </button>
+        <div className="flex items-center gap-2">
+          <button data-nogreet aria-label="Diary" onClick={() => { setDiary(readDiary()); setDiaryOpen(true); }}
+            className="flex h-11 items-center gap-1 rounded-full bg-white/15 px-3 text-base font-bold ring-1 ring-white/50 active:bg-white/30">
+            📒<span className="hidden min-[400px]:inline">{ui("diary", L)}</span>
+          </button>
+          <button data-nogreet onClick={() => setDemoOpen(true)}
+            className="h-11 rounded-full bg-white/15 px-3 text-base font-bold ring-1 ring-white/50 active:bg-white/30">
+            🎬 {ui("demo", L)}
+          </button>
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col gap-3 px-3 pb-4 pt-3">
@@ -639,15 +688,35 @@ export default function Farmer() {
           ))}
         </div>
 
+        {/* first-visit hero: what it does, what to say */}
+        {empty && (
+          <div className="overflow-hidden rounded-3xl bg-white shadow ring-1 ring-green-100">
+            <div className="bg-gradient-to-br from-amber-100 via-lime-50 to-green-100 p-4 text-center">
+              <div className="text-2xl font-extrabold leading-snug text-green-950">{ui("hint", L)}</div>
+              <div className="mt-2 text-3xl leading-relaxed tracking-wide">🍅 🌶️ 🌾 🌽 🥜 🍆 🧅 🥔 🍌 🥭 🥥 🥒</div>
+              <div className="text-sm font-semibold text-green-900/70">{ui("any_crop", L)}</div>
+            </div>
+            <div className="grid grid-cols-3 divide-x divide-green-100 border-t border-green-100 text-center">
+              {[["🎤", "step_speak"], ["🔎", "step_check"], ["🔊", "step_hear"]].map(([icon, k], i) => (
+                <div key={k} className="px-1 py-3">
+                  <div className="text-2xl">{icon}</div>
+                  <div className="text-sm font-extrabold text-slate-800">{i + 1}. {ui(k, L)}</div>
+                </div>
+              ))}
+            </div>
+            <div className="border-t border-green-100 bg-slate-50 p-3">
+              <div className="mb-1 text-xs font-extrabold uppercase tracking-wider text-slate-500">{ui("try_saying", L)}</div>
+              {["ex1", "ex2"].map((k) => (
+                <div key={k} className="mb-1 flex items-start gap-2 rounded-xl bg-white px-3 py-2 text-lg font-semibold leading-snug shadow-sm ring-1 ring-slate-200">
+                  <span>🗣️</span><span>“{ui(k, L)}”</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* conversation */}
         <div className="flex flex-col gap-2">
-          {empty && (
-            <div className="rounded-3xl bg-white p-4 text-center shadow ring-1 ring-green-100">
-              <div className="text-2xl font-bold leading-snug text-green-950">{ui("hint", L)}</div>
-              <div className="mt-3 text-3xl leading-relaxed tracking-wide">🍅 🌶️ 🌾 🌽 🥜 🍆 🧅 🥔 🍌 🥭 🥥 🥒</div>
-              <div className="mt-1 text-sm font-semibold text-slate-500">{ui("any_crop", L)}</div>
-            </div>
-          )}
           {spoken && (
             <div className="flex items-end gap-2">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-800 text-lg">🌾</div>
@@ -674,20 +743,23 @@ export default function Farmer() {
               className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white text-3xl shadow ring-2 ring-slate-300 active:bg-slate-100">
               {photoUrl ? <img src={photoUrl} alt="" className="h-full w-full object-cover" /> : "📷"}
             </button>
-            <span className="text-xs font-bold text-slate-600">{ui("photo", L)}</span>
+            <span className="text-xs font-bold text-slate-600">{photoUrl ? "✔ " : ""}{ui("photo", L)}</span>
           </div>
           <input ref={fileInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
 
           <div className="flex flex-col items-center gap-2">
             <div className="relative flex h-44 w-44 items-center justify-center">
-              {listening && <span className="absolute inset-0 animate-ping rounded-full bg-green-400/50" />}
-              <span className={`absolute inset-2 rounded-full ${listening ? "bg-green-300/60" : "bg-green-200/60"}`} />
+              {listening && <span className="absolute inset-0 animate-ping rounded-full bg-red-400/40" />}
+              <span className={`absolute inset-2 rounded-full ${listening ? "bg-red-200/70" : "bg-green-200/60"}`} />
               <button aria-label="Speak" onClick={onMic} disabled={thinking}
                 className={`relative flex h-36 w-36 items-center justify-center rounded-full border-[6px] border-white text-6xl text-white shadow-xl transition active:scale-95 ${thinking ? "bg-slate-600" : listening ? "pulse-ring bg-red-600" : "bg-gradient-to-b from-green-600 to-green-800"}`}>
                 {thinking ? <span className="h-14 w-14 animate-spin rounded-full border-8 border-white border-t-transparent" /> : listening ? "🎙️" : "🎤"}
               </button>
             </div>
-            <div className={`rounded-full px-4 py-1 text-lg font-extrabold ${listening ? "bg-red-100 text-red-800" : "bg-green-100 text-green-900"}`}>{stateLabel}</div>
+            <div className={`flex items-center gap-2 rounded-full px-4 py-1 text-lg font-extrabold ${listening ? "bg-red-100 text-red-800" : speaking ? "bg-sky-100 text-sky-900" : "bg-green-100 text-green-900"}`}>
+              {(listening || speaking) && <Bars />}
+              {stateLabel}
+            </div>
           </div>
 
           <div className="flex w-20 flex-col items-center gap-1 pt-12">
@@ -714,9 +786,14 @@ export default function Farmer() {
           </div>
         )}
 
-        {waiting && (
-          <div className="flex items-center justify-center gap-2 rounded-2xl bg-amber-100 px-3 py-3 text-lg font-bold text-amber-900 ring-2 ring-amber-400">
-            <span className="h-4 w-4 animate-pulse rounded-full bg-amber-500" /> {ui("waiting_officer", L)}
+        {waiting && !hideWait && (
+          <div className="relative rounded-2xl bg-amber-50 px-4 py-3 ring-2 ring-amber-400">
+            <button aria-label="Hide" onClick={() => setHideWait(true)} className="absolute right-2 top-2 h-8 w-8 rounded-full bg-white/80 text-sm text-slate-600">✕</button>
+            <div className="flex items-center gap-2 pr-8 text-lg font-extrabold text-amber-950">
+              <span className="h-3 w-3 shrink-0 animate-pulse rounded-full bg-amber-500" />
+              {fill(ui("waiting_title", L), { id: openIds.map((i) => "#" + i).join(" ") })}
+            </div>
+            <div className="mt-1 text-base text-amber-900">{ui("waiting_sub", L)}</div>
           </div>
         )}
 
@@ -740,11 +817,48 @@ export default function Farmer() {
             <Row icon="✅" label={ui("today", L)} text={card.today} tone="green" />
             <Row icon="⛔" label={ui("avoid", L)} text={card.avoid} tone="red" />
             {card.safety && <Row icon="🧤" label="" text={card.safety} tone="slate" />}
+
+            {/* the detail layer: why, how sure, weather, what to watch */}
+            {(card.matched?.length || pct != null || card.rain) && (
+              <div className="mt-1 flex flex-col gap-2 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200">
+                {pct != null && (
+                  <div>
+                    <div className="mb-1 flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                      <span>🎯 {ui("how_sure", L)}</span>
+                      <span className="text-slate-700">{card.sure === "high" ? ui("sure_high", L) : ui("sure_mid", L)} · {pct}%</span>
+                    </div>
+                    <div className="h-3 overflow-hidden rounded-full bg-slate-200">
+                      <div className={`h-full rounded-full ${card.sure === "high" ? "bg-green-600" : "bg-amber-500"}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                )}
+                {card.matched && card.matched.length > 0 && (
+                  <div>
+                    <div className="mb-1 text-xs font-extrabold uppercase tracking-wider text-slate-500">🧩 {ui("why", L)}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {card.matched.map((m) => (
+                        <span key={m} className="rounded-full bg-green-100 px-3 py-1 text-base font-semibold text-green-900 ring-1 ring-green-300">✔ {m}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {card.rain && (
+                  <div>
+                    <div className="mb-1 text-xs font-extrabold uppercase tracking-wider text-slate-500">🌦 {ui("rain_label", L)}</div>
+                    <div className="grid grid-cols-2 gap-2 text-center">
+                      <div className="rounded-xl bg-sky-100 py-1.5 ring-1 ring-sky-200"><div className="text-lg font-extrabold text-sky-900">{card.rain.past} mm</div><div className="text-[11px] font-semibold text-sky-800">{ui("rain_past_label", L)}</div></div>
+                      <div className="rounded-xl bg-sky-100 py-1.5 ring-1 ring-sky-200"><div className="text-lg font-extrabold text-sky-900">{card.rain.next} mm</div><div className="text-[11px] font-semibold text-sky-800">{ui("rain_next_label", L)}</div></div>
+                    </div>
+                  </div>
+                )}
+                <div className="text-base font-semibold leading-snug text-slate-800">👀 {ui("check_again", L)}<br />📞 {ui("watch", L)}</div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-1 px-1 text-xs text-slate-500">
               <span>🧤 {ui("safety_footer", L)}</span>
-              {weatherChip && <span className="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-900">{weatherChip}</span>}
+              <span className="text-[11px] text-slate-400">{card.source}</span>
             </div>
-            <div className="px-1 text-[11px] text-slate-400">{card.source}</div>
             <div className="grid grid-cols-3 gap-2">
               <button onClick={() => void repeatReply(1)} className="min-h-[76px] rounded-2xl bg-green-50 text-base font-extrabold text-green-900 ring-2 ring-green-700 active:bg-green-100"><span className="text-2xl">🔁</span><br />{ui("repeat", L)}</button>
               <button onClick={() => void repeatReply(0.75)} className="min-h-[76px] rounded-2xl bg-green-50 text-base font-extrabold text-green-900 ring-2 ring-green-700 active:bg-green-100"><span className="text-2xl">🐢</span><br />{ui("slower", L)}</button>
@@ -799,7 +913,19 @@ export default function Farmer() {
       </footer>
 
       {demoOpen && <DemoSheet onClose={() => setDemoOpen(false)} onRun={runDemo} />}
+      {diaryOpen && <DiarySheet items={diary} lang={L} onClose={() => setDiaryOpen(false)} onOpen={openDiaryEntry} onClear={() => { try { localStorage.removeItem("kv-diary"); } catch { /* ignore */ } setDiary([]); }} />}
     </div>
+  );
+}
+
+/** Seven bars that dance while the app is listening or speaking. */
+function Bars() {
+  return (
+    <span className="flex h-6 items-center gap-[3px]" aria-hidden>
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <span key={i} className="bar w-[3px] rounded-full bg-current" style={{ animationDelay: `${i * 0.11}s` }} />
+      ))}
+    </span>
   );
 }
 
@@ -818,6 +944,33 @@ function Row({ icon, label, text, tone }: { icon: string; label: string; text: s
       <div className="min-w-0">
         {label && <div className="text-xs font-extrabold uppercase tracking-wider text-slate-600">{label}</div>}
         <div className="text-xl font-semibold leading-snug text-slate-900">{text}</div>
+      </div>
+    </div>
+  );
+}
+
+function DiarySheet({ items, lang, onClose, onOpen, onClear }: { items: DiaryEntry[]; lang: Lang; onClose: () => void; onOpen: (e: DiaryEntry) => void; onClear: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
+      <div className="max-h-[88%] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[#f4faf3] p-4" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-xl font-extrabold">📒 {ui("diary", lang)}</h2>
+          <button data-nogreet onClick={onClose} className="h-11 w-11 rounded-full bg-white text-xl shadow ring-1 ring-slate-300">✕</button>
+        </div>
+        {items.length === 0 && <p className="rounded-2xl bg-white p-4 text-lg text-slate-700 shadow">{ui("diary_empty", lang)}</p>}
+        <div className="flex flex-col gap-2">
+          {items.map((e) => (
+            <button key={e.t} onClick={() => onOpen(e)} className="rounded-2xl bg-white p-3 text-left shadow ring-1 ring-slate-200 active:bg-green-50">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                <span>{new Date(e.t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span>
+                <span>{LANGS[e.lang].name}{e.generic ? " · 🌐" : ""}</span>
+              </div>
+              <div className="mt-1 text-lg font-bold leading-snug">{e.problem}</div>
+              <div className="mt-0.5 text-sm text-slate-600">“{e.transcript}”</div>
+            </button>
+          ))}
+        </div>
+        {items.length > 0 && <button onClick={onClear} className="mt-3 w-full rounded-xl py-2 text-sm font-semibold text-slate-500 underline">Clear diary on this phone</button>}
       </div>
     </div>
   );

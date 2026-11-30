@@ -53,6 +53,17 @@ Smallholder farmers cannot get quick, trusted crop advice in their own language.
 
 ---
 
+## Slide 4b. What makes it different (add to slide 4 or as its own slide)
+
+* **Natural spoken Telugu, Hindi and Tamil**, written for the ear: every fixed line is pre-written, none machine-translated on the fly.
+* **Shows its working:** how sure, why (matched symptoms), local rain, what to re-check, when to call an officer. Judges can open a full decision trace.
+* **Knows its limits:** escalates instead of guessing, with transcript, photo, location and its own reasoning attached for the officer.
+* **Safe by construction:** no pesticide names or doses anywhere; the LLM can never write advice.
+* **Built for poor networks:** offline-capable installable app, offline queue, on-phone diary.
+* **Officer desk:** urgent-first, one-tap quick replies in the farmer's language, voice-typed with Wispr Flow.
+
+---
+
 ## Slide 5. Demo flow
 
 1. Farmer taps anywhere → spoken greeting in Telugu (default), Hindi or Tamil.
