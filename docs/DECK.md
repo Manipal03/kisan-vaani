@@ -7,7 +7,8 @@ Speak your crop problem in **Telugu, Hindi, Tamil or English** and hear a short 
 * Build for Bharat, Round 2 · Theme: Livelihoods and small business
 * Builder: Sabhavat Manipal, SR University (solo)
 * Code: https://github.com/Manipal03/kisan-vaani (public, MIT licence)
-* Run it: `docker compose up --build`, then open http://localhost:8080 (no keys, no .env file needed)
+* Live link: https://kisan-vaani-six.vercel.app (same prototype as the repo)
+* Run it yourself: `docker compose up --build`, then open http://localhost:8080 (no keys, no .env file needed)
 
 ---
 

@@ -26,5 +26,5 @@
 
 * One take per scene; trim in a basic editor. Keep the browser zoom at 100% and the window narrow (phone-like) so text is readable.
 * Say the on-screen result out loud, in case the audio of the spoken Telugu reply is not captured clearly.
-* Add the repo URL and live link in the video description.
+* Add the repo URL and the live link (https://kisan-vaani-six.vercel.app) in the video description.
 * If a live scene fails, cut to the Demo button for that scene: the scenarios run the same pipeline.

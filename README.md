@@ -4,6 +4,8 @@
 
 Built for *Build for Bharat, Round 2* · theme: **Livelihoods and small business** · pilot: tomato growers around Warangal, Telangana.
 
+🌐 **Live demo:** https://kisan-vaani-six.vercel.app (same code as this repo; tap 🎬 Demo, or open https://kisan-vaani-six.vercel.app/?demo=tomato)
+
 ## Screenshots
 
 | Ask by voice (Telugu) | Spoken answer with the reasoning | Farm assistant chat (Gemini) |

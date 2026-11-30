@@ -22,7 +22,7 @@
 | Pitch deck PDF, at most 30 pages and 10 MB, text is what is read | ✅ `docs/Kisan-Vaani-Pitch-Deck.pdf`: 14 pages, about 190 KB, all real text |
 | Deck covers problem and solution, addressable market, third-party dependencies with cost or availability risk, go-to-market | ✅ slides 1 to 3, 8 and 9, 10, 11 |
 | YouTube demo, public or unlisted, at most 3 minutes (Vimeo and Drive are rejected) | ⬜ **you**: record with `docs/VIDEO_SCRIPT.md` (target 2:50), upload to YouTube |
-| Live link (optional) | ⬜ optional |
+| Live link (optional) | ✅ https://kisan-vaani-six.vercel.app (Vercel, Upstash Redis for the officer desk; all checks passed) |
 
 ## Before you click Submit (10 minutes)
 
