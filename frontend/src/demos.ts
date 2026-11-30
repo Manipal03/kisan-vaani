@@ -47,6 +47,14 @@ export const MAIN_DEMOS: Demo[] = [
 
 export const MORE_DEMOS: Demo[] = [
   {
+    id: "english",
+    lang: "en",
+    icon: "🇮🇳",
+    title: "English: tomato after rain",
+    hint: "The same flow in English (Indian English voice and speech recognition).",
+    steps: [say("my tomato leaves have brown spots with yellow rings after the rain", 0.92)],
+  },
+  {
     id: "brinjal",
     lang: "hi",
     icon: "🍆",

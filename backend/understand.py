@@ -15,7 +15,7 @@ DATA = Path(__file__).parent / "data"
 KB = json.loads((DATA / "kb.json").read_text(encoding="utf-8"))["entries"]
 SYN = json.loads((DATA / "synonyms.json").read_text(encoding="utf-8"))
 
-LANGS = ("te", "hi", "ta")
+LANGS = ("te", "hi", "ta", "en")
 MAX_QUESTIONS = 3
 MATCH_THRESHOLD = 0.6
 FRUITLIKE = {"fruit", "pod", "boll"}
@@ -321,6 +321,13 @@ def understand(req: dict) -> dict:
         conf_txt = "unknown (browser gave 0)" if band == "unknown" else f"{conf:.2f}"
         trace.append({"step": "Transcript", "detail": f"\"{transcript}\" (confidence {conf_txt}, band: {band})"})
 
+    if band == "retry" and not confirmed and req.get("strict_noise") is False and transcript:
+        # Real microphone, low browser confidence: if we can still recognise a crop or symptom, read it back
+        # for confirmation instead of rejecting the audio. Demo input keeps the strict rule (< 0.7 = retry).
+        probe = extract(transcript)
+        if probe["crop"] or probe["symptoms"]:
+            trace.append({"step": "Confidence", "detail": f"{conf:.2f} is low, but a crop or symptom was recognised: confirm instead of retry."})
+            band = "confirm"
     if band == "retry" and not confirmed:
         noise_fails += 1
         if noise_fails == 1:

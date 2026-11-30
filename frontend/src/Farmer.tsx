@@ -282,7 +282,7 @@ export default function Farmer() {
     setPhase("thinking");
     const body = {
       transcript: transcriptText, confidence, lang: langRef.current, context: ctx.current,
-      lat: loc.current?.lat ?? null, lon: loc.current?.lon ?? null, stt_lang: sttLang ?? null, photo_fields: photoFields ?? null,
+      lat: loc.current?.lat ?? null, lon: loc.current?.lon ?? null, stt_lang: sttLang ?? null, photo_fields: photoFields ?? null, strict_noise: demoMode.current,
     };
     let slow: number | undefined;
     slow = window.setTimeout(() => {
@@ -723,10 +723,10 @@ export default function Farmer() {
 
       <main className="flex flex-1 flex-col gap-3 px-3 pb-4 pt-3">
         {/* language switch */}
-        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 shadow ring-1 ring-green-200">
+        <div className="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow ring-1 ring-green-200">
           {(Object.keys(LANGS) as Lang[]).map((l) => (
             <button key={l} onClick={() => speakName(l)}
-              className={`min-h-[52px] rounded-xl text-xl font-extrabold transition ${L === l ? "bg-green-800 text-white shadow" : "text-green-900 active:bg-green-100"}`}>
+              className={`min-h-[52px] rounded-xl text-lg font-extrabold transition ${L === l ? "bg-green-800 text-white shadow" : "text-green-900 active:bg-green-100"}`}>
               {LANGS[l].name}
             </button>
           ))}

@@ -3,11 +3,12 @@
 // we use it instead and silently fall back to the browser if anything fails.
 import { apiFetch } from "./api";
 
-export type Lang = "te" | "hi" | "ta";
+export type Lang = "te" | "hi" | "ta" | "en";
 export const LANGS: Record<Lang, { name: string; bcp: string }> = {
   te: { name: "తెలుగు", bcp: "te-IN" },
   hi: { name: "हिंदी", bcp: "hi-IN" },
   ta: { name: "தமிழ்", bcp: "ta-IN" },
+  en: { name: "English", bcp: "en-IN" },
 };
 
 export type SpeakLang = Lang | "en";
@@ -307,7 +308,7 @@ function listenSarvam(lang: Lang, o: ListenOptions): Listener {
     if (!heard && peak < 0.01) return { transcript: "", confidence: null, silence: true, noSound: peak < 0.003 };
     try {
       const fd = new FormData();
-      fd.append("audio", new Blob(chunks, { type: rec.mimeType || "audio/webm" }), "speech.webm");
+      fd.append("audio", new Blob(chunks, { type: "audio/webm" }), "speech.webm");
       fd.append("lang", LANGS[lang].bcp);
       const res = await apiFetch("/api/stt", { method: "POST", body: fd });
       if (!res.ok) throw new Error("stt " + res.status);

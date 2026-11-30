@@ -80,6 +80,7 @@ class UnderstandIn(BaseModel):
     lon: float | None = None
     stt_lang: str | None = None
     photo_fields: dict | None = None
+    strict_noise: bool | None = None
 
 
 # ------------------------------------------------------------------ optional Sarvam voice
@@ -88,9 +89,9 @@ class UnderstandIn(BaseModel):
 async def stt(audio: UploadFile = File(...), lang: str = Form("")):
     if not os.getenv("SARVAM_API_KEY"):
         raise HTTPException(501, "SARVAM_API_KEY not set: the browser speech engine is used instead")
-    out = providers.sarvam_stt(await audio.read(), audio.content_type or "")
+    out, err = providers.sarvam_stt_call(await audio.read(), audio.content_type or "")
     if not out:
-        raise HTTPException(502, "Sarvam speech-to-text failed")
+        raise HTTPException(502, f"Sarvam speech-to-text failed: {err}")
     return out
 
 

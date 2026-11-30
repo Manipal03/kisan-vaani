@@ -62,6 +62,7 @@ def settings() -> dict:
         "sarvam_speaker_te": _env("SARVAM_SPEAKER_TE", "kavitha_te_conversation"),
         "sarvam_speaker_hi": _env("SARVAM_SPEAKER_HI", "simran_hi_conversation"),
         "sarvam_speaker_ta": _env("SARVAM_SPEAKER_TA", "vijay_ta_narration"),
+        "sarvam_speaker_en": _env("SARVAM_SPEAKER_EN", "simran_en_customer"),
         "gemini_model": _env("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         "groq_model": _env("GROQ_MODEL", "openai/gpt-oss-120b"),
         "groq_vision_model": _env("GROQ_VISION_MODEL", "qwen/qwen3.8-27b"),
@@ -289,6 +290,8 @@ def _sarvam_headers():
 def sarvam_stt_call(audio: bytes, content_type: str):
     """Returns (result, error). Auto-detects the language so a farmer may speak any supported Indian language."""
     s = settings()
+    # Sarvam rejects content types that carry a codec suffix ("audio/webm;codecs=opus"): send the bare type
+    content_type = (content_type or "audio/webm").split(";")[0].strip() or "audio/webm"
     data = {"model": s["sarvam_stt_model"], "language_code": "unknown"}
     if s["sarvam_stt_model"].startswith("saaras"):
         data["mode"] = s["sarvam_stt_mode"]  # transcribe | codemix | verbatim | translit | translate
@@ -311,7 +314,8 @@ def sarvam_stt(audio: bytes, content_type: str):
 
 def _speaker_for(lang_code: str) -> str:
     s = settings()
-    return {"te": s["sarvam_speaker_te"], "hi": s["sarvam_speaker_hi"], "ta": s["sarvam_speaker_ta"]}.get(lang_code[:2], "")
+    return {"te": s["sarvam_speaker_te"], "hi": s["sarvam_speaker_hi"], "ta": s["sarvam_speaker_ta"],
+            "en": s["sarvam_speaker_en"]}.get(lang_code[:2], "")
 
 
 def sarvam_tts_call(text: str, lang_code: str, pace: float = 1.0):

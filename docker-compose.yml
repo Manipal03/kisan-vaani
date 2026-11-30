@@ -11,6 +11,7 @@ services:
       SARVAM_SPEAKER_TE: ${SARVAM_SPEAKER_TE:-kavitha_te_conversation}
       SARVAM_SPEAKER_HI: ${SARVAM_SPEAKER_HI:-simran_hi_conversation}
       SARVAM_SPEAKER_TA: ${SARVAM_SPEAKER_TA:-vijay_ta_narration}
+      SARVAM_SPEAKER_EN: ${SARVAM_SPEAKER_EN:-simran_en_customer}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
