@@ -1,0 +1,34 @@
+# Kisan Vaani - one command:  docker compose up --build
+# Works with NO .env file and NO keys. Optional keys are listed in .env.example.
+services:
+  api:
+    build: ./backend
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DEFAULT_LAT: ${DEFAULT_LAT:-17.97}
+      DEFAULT_LON: ${DEFAULT_LON:-79.59}
+      DATA_DIR: /data
+    volumes:
+      - kisan-data:/data
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  kisan-data:
