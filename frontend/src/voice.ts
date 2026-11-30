@@ -19,6 +19,7 @@ export interface ListenResult {
   silence?: boolean;
   error?: string; // "unsupported" | "denied" | "network" | "no-mic" | "stt-failed"
   detectedLang?: string; // e.g. "kn-IN" when Sarvam auto-detects
+  noSound?: boolean; // silence AND the microphone delivered no signal at all
 }
 
 export const providers = { stt: "browser" as "browser" | "sarvam", tts: "browser" as "browser" | "sarvam" };
@@ -166,6 +167,7 @@ export interface ListenOptions {
   silenceMs?: number; // stop this long after the last word (default 1500)
   noSpeechMs?: number; // give up if nothing is heard (default 6000)
   onInterim?: (text: string) => void;
+  onLevel?: (level: number) => void; // 0..1 microphone level, for the on-screen meter
 }
 
 export interface Listener {
@@ -250,21 +252,25 @@ function listenSarvam(lang: Lang, o: ListenOptions): Listener {
   const promise = (async (): Promise<ListenResult> => {
     let stream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch {
       return { transcript: "", confidence: null, error: "denied" };
     }
     const ctx = new AudioContext();
+    try { await ctx.resume(); } catch { /* some browsers start running already */ }
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
     ctx.createMediaStreamSource(stream).connect(analyser);
     const buf = new Uint8Array(analyser.fftSize);
-    const rec = new MediaRecorder(stream);
+    const mime = typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+    const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     const started = Date.now();
     let lastVoice = 0;
     let heard = false;
+    let peak = 0;
+    let floor = 0.004; // room noise, learned in the first 350 ms
     const stopped = new Promise<void>((res) => {
       rec.onstop = () => res();
     });
@@ -274,21 +280,31 @@ function listenSarvam(lang: Lang, o: ListenOptions): Listener {
       for (const b of buf) sum += ((b - 128) / 128) ** 2;
       const rms = Math.sqrt(sum / buf.length);
       const now = Date.now();
-      if (rms > 0.03) {
+      const elapsed = now - started;
+      o.onLevel?.(Math.min(1, rms * 9));
+      peak = Math.max(peak, rms);
+      if (elapsed < 350) {
+        floor = Math.min(0.03, Math.max(floor, rms));
+        return;
+      }
+      // adaptive threshold: quiet laptop microphones still count as speech
+      if (rms > Math.max(0.011, floor * 2.2)) {
         heard = true;
         lastVoice = now;
       }
       if (heard && now - lastVoice > (o.silenceMs ?? 1500)) rec.state === "recording" && rec.stop();
-      if (!heard && now - started > (o.noSpeechMs ?? 6000)) rec.state === "recording" && rec.stop();
-      if (now - started > 25000) rec.state === "recording" && rec.stop();
-    }, 100);
+      if (!heard && elapsed > (o.noSpeechMs ?? 6000)) rec.state === "recording" && rec.stop();
+      if (elapsed > 25000) rec.state === "recording" && rec.stop();
+    }, 80);
     stopFn = () => rec.state === "recording" && rec.stop();
-    rec.start();
+    rec.start(250);
     await stopped;
     clearInterval(tick);
     stream.getTracks().forEach((t) => t.stop());
     ctx.close();
-    if (!heard) return { transcript: "", confidence: null, silence: true };
+    o.onLevel?.(0);
+    // nothing but silence: do not waste an API call, and say whether any sound reached the mic at all
+    if (!heard && peak < 0.01) return { transcript: "", confidence: null, silence: true, noSound: peak < 0.003 };
     try {
       const fd = new FormData();
       fd.append("audio", new Blob(chunks, { type: rec.mimeType || "audio/webm" }), "speech.webm");
@@ -296,6 +312,7 @@ function listenSarvam(lang: Lang, o: ListenOptions): Listener {
       const res = await apiFetch("/api/stt", { method: "POST", body: fd });
       if (!res.ok) throw new Error("stt " + res.status);
       const d = await res.json();
+      if (!(d.transcript || "").trim()) return { transcript: "", confidence: null, silence: true };
       return { transcript: d.transcript || "", confidence: null, detectedLang: d.language_code };
     } catch {
       return { transcript: "", confidence: null, error: "stt-failed" };

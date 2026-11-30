@@ -51,6 +51,26 @@ def providers_check():
     return providers.check_providers()
 
 
+@app.post("/api/photo")
+async def photo_read(photo: UploadFile = File(...), lang: str = Form("te")):
+    """Read a crop photo with the vision LLM (if a key is set). Returns canonical fields to feed /api/understand."""
+    data = await photo.read()
+    if len(data) > 10 * 1024 * 1024:
+        raise HTTPException(413, "photo too large")
+    if not providers.llm_name():
+        return {"available": False, "has_fields": False, "note": "", "fields": {}}
+    raw = providers.vision_extract(data)
+    if not raw:
+        return {"available": True, "has_fields": False, "note": "", "fields": {}}
+    f = u.empty_fields()
+    u.apply_llm(f, raw)  # keeps only canonical vocabulary
+    keep = {"crop": f["crop"], "symptoms": f["symptoms"], "parts": f["parts"]}
+    note = str(raw.get("note") or "")[:240]
+    if note and lang in ("te", "hi", "ta"):  # the farmer should read the note in their own language
+        note = providers.llm_translate(note, lang) or note
+    return {"available": True, "has_fields": bool(f["crop"] or f["symptoms"]), "note": note, "fields": keep}
+
+
 class UnderstandIn(BaseModel):
     transcript: str = ""
     confidence: float | None = None
@@ -59,6 +79,7 @@ class UnderstandIn(BaseModel):
     lat: float | None = None
     lon: float | None = None
     stt_lang: str | None = None
+    photo_fields: dict | None = None
 
 
 # ------------------------------------------------------------------ optional Sarvam voice

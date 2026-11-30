@@ -54,7 +54,7 @@ Use **Chrome** (desktop or Android) for the microphone. On first tap the app gre
 | Text to speech | Browser `speechSynthesis`, picks a voice matching the language | Sarvam Bulbul |
 | Understanding | Rule-based extractor + Telugu/Hindi/Tamil/English/romanised synonym map + KB scoring | Gemini or Claude extracts the same fields; officer replies get translated |
 | Weather | Open-Meteo (no key): rain in the past 3 and next 3 days | n/a |
-| Photo | Attached to the escalation for the officer | Gemini/Claude adds a one-line note for the officer |
+| Photo | Attached to the escalation for the officer | A vision LLM (Gemini, Groq or Claude) reads the photo, feeds the symptoms it sees into the same knowledge-base match as speech, and adds a note for the officer |
 
 If a feature needs a key that is not set, the footer shows **"key not set"** and the app falls back. It never crashes. If your device has no voice for a language and no key is set, the reply is still shown as text with a small "voice for this language not available on this device" note. (Desktop Chrome often has no Telugu or Tamil voice; Android Chrome usually does.)
 

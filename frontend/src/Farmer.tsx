@@ -81,6 +81,9 @@ export default function Farmer() {
   const [choice, setChoice] = useState<Choice>(null);
   const [health, setHealth] = useState<Health | null>(null);
   const [noVoice, setNoVoice] = useState(false);
+  const [level, setLevel] = useState(0);
+  const [photoNote, setPhotoNote] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [traces, setTraces] = useState<Turn[]>([]);
   const [showTrace, setShowTrace] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
@@ -135,6 +138,7 @@ export default function Farmer() {
       setHealth(h);
       providers.stt = h.stt;
       providers.tts = h.tts;
+      setNoVoice(providers.tts === "browser" && !browserVoiceAvailable(langRef.current)); // Sarvam voice needs no system voice
     }).catch(() => setHealth(null));
     const check = () => setNoVoice(providers.tts === "browser" && !browserVoiceAvailable(langRef.current));
     check();
@@ -201,7 +205,7 @@ export default function Farmer() {
     stopBargeMonitor();
     setPhase("listening");
     setInterim("");
-    const l = listen(langRef.current, { onInterim: setInterim });
+    const l = listen(langRef.current, { onInterim: setInterim, onLevel: setLevel });
     listener.current = l;
     const r = await l.promise;
     listener.current = null;
@@ -223,7 +227,11 @@ export default function Farmer() {
       return;
     }
     setNote("");
-    if (r.silence || !r.transcript.trim()) return handleSilence(my);
+    if (r.silence || !r.transcript.trim()) {
+      setLevel(0);
+      if (r.noSound) setNote("No sound reached the microphone. Check that the browser has microphone permission and that the right microphone is selected.");
+      return handleSilence(my);
+    }
     silences.current = 0;
     setTranscript(r.transcript);
 
@@ -270,11 +278,11 @@ export default function Farmer() {
     return postJson<any>("/api/understand", body);
   }
 
-  async function runUnderstand(transcriptText: string, confidence: number | null, my: number, sttLang?: string) {
+  async function runUnderstand(transcriptText: string, confidence: number | null, my: number, sttLang?: string, photoFields?: unknown) {
     setPhase("thinking");
     const body = {
       transcript: transcriptText, confidence, lang: langRef.current, context: ctx.current,
-      lat: loc.current?.lat ?? null, lon: loc.current?.lon ?? null, stt_lang: sttLang ?? null,
+      lat: loc.current?.lat ?? null, lon: loc.current?.lon ?? null, stt_lang: sttLang ?? null, photo_fields: photoFields ?? null,
     };
     let slow: number | undefined;
     slow = window.setTimeout(() => {
@@ -607,7 +615,37 @@ export default function Farmer() {
     const blob = await compressPhoto(file);
     photo.current = blob;
     setPhotoUrl(URL.createObjectURL(blob));
-    if (choice === "noise_offer") void doEscalate("noisy_audio_photo_only", ++epoch.current);
+    if (choice === "noise_offer") {
+      void doEscalate("noisy_audio_photo_only", ++epoch.current);
+      return;
+    }
+    // Let a vision model read the photo; what it sees feeds the same knowledge-base match as speech.
+    const my = ++epoch.current;
+    stopSpeaking();
+    listener.current?.stop();
+    setPhotoBusy(true);
+    setPhase("thinking");
+    setNote("");
+    try {
+      const fd = new FormData();
+      fd.append("photo", blob, "crop.jpg");
+      fd.append("lang", langRef.current);
+      const res = await postForm<any>("/api/photo", fd);
+      setPhotoBusy(false);
+      if (my !== epoch.current) return;
+      setPhotoNote(res.note || "");
+      if (res.available && res.has_fields) {
+        await runUnderstand("", null, my, undefined, res.fields);
+        return;
+      }
+      setPhase("idle");
+      await sayKey("photo_saved", {}, my); // no vision key, or nothing recognisable: kept for the officer
+    } catch (e) {
+      setPhotoBusy(false);
+      setPhase("idle");
+      if (e instanceof NetworkError) await sayKey("offline_saved", {}, my);
+      else setNote("Could not read the photo. It stays attached for the officer.");
+    }
   }
 
   const speakName = (l: Lang) => {
@@ -774,6 +812,24 @@ export default function Farmer() {
             <span className="text-center text-xs font-bold leading-tight text-slate-600">{ui("officer", L)}</span>
           </div>
         </div>
+
+        {listening && providers.stt === "sarvam" && (
+          <div className="mx-auto flex w-56 items-center gap-2 text-xs font-bold text-slate-600">
+            🎚
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
+              <div className="h-full rounded-full bg-red-500 transition-all duration-75" style={{ width: `${Math.round(level * 100)}%` }} />
+            </div>
+          </div>
+        )}
+        {(photoBusy || photoNote) && (
+          <div className="flex items-start gap-3 rounded-2xl bg-white p-3 shadow ring-1 ring-slate-200">
+            {photoUrl && <img src={photoUrl} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />}
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">📷 {ui("photo_note", L)}</div>
+              <div className="text-base leading-snug text-slate-800">{photoBusy ? ui("thinking", L) : photoNote}</div>
+            </div>
+          </div>
+        )}
 
         {/* yes / no, officer, photo choices */}
         {choice === "yesno" && (

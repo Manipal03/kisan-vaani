@@ -101,7 +101,7 @@ def _gemini(prompt: str, image: bytes | None = None, want_json: bool = False):
     parts: list = [{"text": prompt}]
     if image:
         parts.append({"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(image).decode()}})
-    body: dict = {"contents": [{"parts": parts}], "generationConfig": {"temperature": 0}}
+    body: dict = {"contents": [{"parts": parts}], "generationConfig": {"temperature": 0, "maxOutputTokens": 2048}}
     if want_json:
         body["generationConfig"]["responseMimeType"] = "application/json"
     models = []
@@ -255,6 +255,29 @@ def vision_note(image_bytes: bytes):
         "In one short sentence, describe only what is visibly wrong with this crop photo (leaf, fruit or plant symptoms). "
         "No pesticide names, no doses, no certainty about the diagnosis.", image=image_bytes)
     return out.strip()[:300] if out else None
+
+
+def vision_extract(image_bytes: bytes):
+    """Read a crop photo with a vision-capable LLM and return canonical fields plus a one-line note.
+    The fields go through the same knowledge-base match as speech, so the photo never produces free-text advice."""
+    if not llm_name() or not image_bytes:
+        return None
+    import understand as u  # late import: understand imports this module
+
+    tags = sorted({t for e in u.KB for t in e["symptoms"]})
+    prompt = (
+        "This is a photo of a crop plant taken by a farmer. Describe only what is visible.\n"
+        f"Allowed crops: {sorted(u.SYN['crops'])}\nAllowed symptom tags: {tags}\nAllowed plant parts: {sorted(u.SYN['parts'])}\n"
+        'Reply with JSON only: {"crop": string|null, "symptoms": [tags], "parts": [parts], "note": "one short plain sentence of what is visibly wrong"}.\n'
+        "Use only allowed values; if unsure leave null or empty. No pesticide names, no doses, no diagnosis certainty."
+    )
+    text = _llm_call(prompt, image=image_bytes, want_json=True)
+    if not text:
+        return None
+    try:
+        return json.loads(re.search(r"\{.*\}", text, re.S).group(0))
+    except Exception:
+        return None
 
 
 # ------------------------------------------------------------------ Sarvam voice (optional)

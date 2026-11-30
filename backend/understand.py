@@ -315,6 +315,8 @@ def understand(req: dict) -> dict:
     band = _band(conf) if transcript or conf else "unknown"
     if confirmed and not transcript:
         trace.append({"step": "Transcript", "detail": "Farmer confirmed what was understood (yes)."})
+    elif not transcript and req.get("photo_fields"):
+        trace.append({"step": "Transcript", "detail": "No speech this turn: the farmer sent a photo."})
     else:
         conf_txt = "unknown (browser gave 0)" if band == "unknown" else f"{conf:.2f}"
         trace.append({"step": "Transcript", "detail": f"\"{transcript}\" (confidence {conf_txt}, band: {band})"})
@@ -344,6 +346,9 @@ def understand(req: dict) -> dict:
     new = extract(transcript) if transcript else empty_fields() | {"uncertain": [], "farm_word": False, "unsupported_crop": None}
     fields = merge(prev, new)
     understanding = "rules"
+    if req.get("photo_fields"):
+        notes = apply_llm(fields, req["photo_fields"])
+        trace.append({"step": "Photo analysis", "detail": "The vision model saw: " + (", ".join(notes) or "nothing it could map to the knowledge base") + " (canonical terms only)."})
     if transcript:
         llm = providers.llm_extract(transcript, lang)
         if llm:
