@@ -1,0 +1,385 @@
+{
+  "_note": "DEMO DATA for a hackathon prototype. Not agronomic advice. Written from general public extension knowledge (PJTSAU / ICAR style advisories) and must be reviewed by an agronomist before real use. No pesticide names, doses or mixing ratios appear anywhere on purpose.",
+  "entries": [
+    {
+      "id": "tomato_early_blight",
+      "crop": "tomato",
+      "symptoms": ["spots", "brown_spots", "ring_halo", "yellowing", "early_leaf_drop"],
+      "keywords": ["early blight", "alternaria", "ఆకు మాడు తెగులు", "ఎర్లీ బ్లైట్", "अगेती झुलसा", "अर्ली ब्लाइट", "இலை கருகல்", "ஏர்லி ப்ளைட்"],
+      "plant_part": ["leaf"],
+      "likely_cause": "Early blight (fungal), starts on older lower leaves",
+      "actions_today": "Remove the spotted lower leaves and keep them away from the field. Keep the plant base dry and let air move between plants.",
+      "avoid": "Do not water on the leaves. Do not spray before checking the label with your shop or KVK officer.",
+      "weather_note": "Spreads faster in warm, humid and rainy weather.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like early blight in your tomato.", "today": "Today, remove the spotted lower leaves and keep them out of the field.", "avoid": "Do not water on the leaves, and do not spray before checking the label with your shop."},
+        "te": {"problem": "ఇది మీ టమాటాకు వచ్చిన ఆకు మాడు తెగులు (ఎర్లీ బ్లైట్) లెక్క ఉంది.", "today": "ఇయ్యాల మచ్చలు ఉన్న కింది ఆకులను తీసేసి, పొలం బయట పారేయుర్రి.", "avoid": "ఆకుల మీద నీళ్లు పోయకండి. షాపు వాళ్లతో లేబుల్ చూసుకోకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपके टमाटर में अगेती झुलसा (अर्ली ब्लाइट) जैसा लग रहा है।", "today": "आज धब्बे वाले निचले पत्ते तोड़कर खेत से बाहर फेंक दें।", "avoid": "पत्तों पर पानी न डालें। दुकान से लेबल देखे बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் தக்காளியில் ஏற்பட்ட இலை கருகல் (ஏர்லி ப்ளைட்) போலத் தெரிகிறது.", "today": "இன்று புள்ளிகள் உள்ள கீழ் இலைகளை எடுத்து வயலுக்கு வெளியே போடுங்கள்.", "avoid": "இலைகளின் மேல் தண்ணீர் ஊற்றாதீர்கள். கடையில் லேபிளைப் பார்க்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "tomato_late_blight",
+      "crop": "tomato",
+      "symptoms": ["spots", "water_soaked", "white_mold", "brown_spots", "blight_spread"],
+      "keywords": ["late blight", "phytophthora", "ఆలస్య తెగులు", "లేట్ బ్లైట్", "पछेती झुलसा", "लेट ब्लाइट", "தாமத கருகல்", "லேட் ப்ளைட்"],
+      "plant_part": ["leaf", "fruit"],
+      "likely_cause": "Late blight (fungus-like), needs cool wet weather",
+      "actions_today": "Pull out and bury badly affected plants, keep healthy plants dry, and show the field to your extension officer.",
+      "avoid": "Do not walk through the wet field and then healthy plants. Do not spray without checking the label.",
+      "weather_note": "Explodes in cool, cloudy, wet weather with heavy dew.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like late blight in your tomato.", "today": "Today, remove badly hit plants and bury them, and keep healthy plants dry.", "avoid": "Do not walk from wet sick plants to healthy ones, and do not spray without reading the label."},
+        "te": {"problem": "ఇది టమాటాలో లేట్ బ్లైట్ (ఆలస్య తెగులు) లెక్క ఉంది.", "today": "ఇయ్యాల బాగా పాడైన మొక్కలను పీకి గుంత తీసి పూడ్చేయుర్రి, మంచి మొక్కలు తడవకుండా చూడుర్రి.", "avoid": "తడిసిన రోగం మొక్కల నుంచి మంచి మొక్కల్లకు నడవకండి. లేబుల్ చదవకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपके टमाटर में पछेती झुलसा (लेट ब्लाइट) जैसा लग रहा है।", "today": "आज बहुत खराब पौधे उखाड़कर गड्ढे में दबा दें और बाकी पौधों को सूखा रखें।", "avoid": "गीले बीमार पौधों से सीधे स्वस्थ पौधों में न जाएँ। लेबल पढ़े बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் தக்காளியில் லேட் ப்ளைட் (தாமத கருகல்) போலத் தெரிகிறது.", "today": "இன்று மிகவும் பாதித்த செடிகளைப் பிடுங்கி புதையுங்கள், நல்ல செடிகளை உலர்வாக வையுங்கள்.", "avoid": "ஈரமான நோய்ச் செடிகளிலிருந்து நல்ல செடிகளுக்கு நடக்காதீர்கள். லேபிளைப் படிக்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "tomato_leaf_curl_virus",
+      "crop": "tomato",
+      "symptoms": ["leaf_curl", "leaf_curl_up", "crinkled_stunted", "yellowing", "whitefly"],
+      "keywords": ["leaf curl virus", "tolcv", "ఆకు ముడత వైరస్", "ముడత వైరస్", "पत्ती मोड़क वायरस", "लीफ कर्ल", "இலை சுருட்டை வைரஸ்"],
+      "plant_part": ["leaf", "plant"],
+      "likely_cause": "Tomato leaf curl virus spread by whiteflies",
+      "actions_today": "Uproot and destroy plants that are badly curled and stunted. Put yellow sticky traps to catch whiteflies and remove weeds near the field.",
+      "avoid": "Do not leave infected plants standing. Do not spray without checking the label with your shop.",
+      "weather_note": "Whiteflies build up in dry, warm weather, and heavy rain can wash some away.",
+      "rain_matters": false,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like leaf curl virus in your tomato, spread by whitefly.", "today": "Today, pull out the badly curled plants and put yellow sticky traps.", "avoid": "Do not leave sick plants standing, and do not spray without checking the label."},
+        "te": {"problem": "ఇది టమాటాలో ఆకు ముడత వైరస్ లెక్క ఉంది, తెల్ల దోమ వల్ల పాకుతది.", "today": "ఇయ్యాల బాగా ముడుచుకున్న మొక్కలను పీకేయుర్రి, పసుపు రంగు జిగురు అట్టలు పెట్టుర్రి.", "avoid": "రోగం మొక్కలను పొలంల అట్లనే ఉంచకండి. లేబుల్ చూడకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपके टमाटर में पत्ती मोड़क वायरस जैसा लग रहा है, जो सफ़ेद मक्खी से फैलता है।", "today": "आज बहुत मुड़े हुए पौधे उखाड़ दें और पीले चिपचिपे जाल लगाएँ।", "avoid": "बीमार पौधों को खेत में न छोड़ें। लेबल देखे बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் தக்காளியில் இலை சுருட்டை வைரஸ் போலத் தெரிகிறது, வெள்ளை ஈயால் பரவுகிறது.", "today": "இன்று மிகவும் சுருண்ட செடிகளைப் பிடுங்கி, மஞ்சள் ஒட்டுப் பொறிகளை வையுங்கள்.", "avoid": "நோய்ச் செடிகளை வயலில் விடாதீர்கள். லேபிளைப் பார்க்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "tomato_fruit_borer",
+      "crop": "tomato",
+      "symptoms": ["fruit_hole", "caterpillar"],
+      "keywords": ["fruit borer", "helicoverpa", "కాయ తొలుచు పురుగు", "కాయ తొలిచే పురుగు", "फल छेदक", "फली छेदक", "காய்த் துளைப்பான்"],
+      "plant_part": ["fruit"],
+      "likely_cause": "Fruit borer caterpillar boring into the fruit",
+      "actions_today": "Pick and destroy the holed fruits and any caterpillars you find. Put pheromone traps and bird perches in the field.",
+      "avoid": "Do not leave damaged fruits on the plant or in the field. Do not spray without checking the label and wearing gloves.",
+      "weather_note": "Moths lay eggs on flowers and young fruit, more in warm dry spells.",
+      "rain_matters": false,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like fruit borer caterpillar in your tomato.", "today": "Today, pick the holed fruits, destroy them and put pheromone traps.", "avoid": "Do not leave damaged fruits in the field, and do not spray without the label and gloves."},
+        "te": {"problem": "ఇది టమాటాలో కాయ తొలుచు పురుగు లెక్క ఉంది.", "today": "ఇయ్యాల బెజ్జాలున్న కాయలు కోసి నాశనం చేయుర్రి, లింగాకర్షణ బుట్టలు పెట్టుర్రి.", "avoid": "పాడైన కాయలను పొలంల వదలకండి. లేబుల్ చూడకుండా, గ్లౌజులు లేకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपके टमाटर में फल छेदक इल्ली जैसा लग रहा है।", "today": "आज छेद वाले फल तोड़कर नष्ट करें और फेरोमोन ट्रैप लगाएँ।", "avoid": "खराब फल खेत में न छोड़ें। लेबल और दस्तानों के बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் தக்காளியில் காய்த் துளைப்பான் புழு போலத் தெரிகிறது.", "today": "இன்று துளை உள்ள காய்களைப் பறித்து அழியுங்கள், இனக்கவர்ச்சிப் பொறி வையுங்கள்.", "avoid": "சேதமான காய்களை வயலில் விடாதீர்கள். லேபிள், கையுறை இல்லாமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "tomato_bacterial_wilt",
+      "crop": "tomato",
+      "symptoms": ["sudden_wilt", "wilting"],
+      "keywords": ["bacterial wilt", "ralstonia", "బ్యాక్టీరియా వాడు తెగులు", "ఎండు తెగులు", "जीवाणु मुरझान", "बैक्टीरियल विल्ट", "பாக்டீரியா வாடல்"],
+      "plant_part": ["plant", "stem"],
+      "likely_cause": "Bacterial wilt in the soil, plant wilts while still green",
+      "actions_today": "Uproot the wilted plants with the soil around the roots and keep them away from the field. Stop water flowing from sick patches to healthy rows.",
+      "avoid": "Do not replant tomato or brinjal in the same patch. Do not use the same tools on healthy plants without washing them.",
+      "weather_note": "Worse in warm, wet soil and waterlogged fields.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like bacterial wilt in your tomato.", "today": "Today, uproot wilted plants with soil and stop water running to healthy rows.", "avoid": "Do not replant tomato or brinjal in the same patch, and wash tools before using them on healthy plants."},
+        "te": {"problem": "ఇది టమాటాలో బ్యాక్టీరియా వాడు తెగులు లెక్క ఉంది.", "today": "ఇయ్యాల వాడిన మొక్కలను మట్టితోని సహా పీకేయుర్రి, నీళ్లు మంచి వరుసల్లకు పోకుండా చూడుర్రి.", "avoid": "అదే చోట మళ్ల టమాటా, వంకాయ వేయకండి. పనిముట్లు కడగకుండా మంచి మొక్కల దగ్గర వాడకండి."},
+        "hi": {"problem": "यह आपके टमाटर में जीवाणु मुरझान (बैक्टीरियल विल्ट) जैसा लग रहा है।", "today": "आज मुरझाए पौधे मिट्टी समेत उखाड़ें और पानी को स्वस्थ कतारों में जाने से रोकें।", "avoid": "उसी जगह फिर टमाटर या बैंगन न लगाएँ। औज़ार धोए बिना स्वस्थ पौधों पर न इस्तेमाल करें।"},
+        "ta": {"problem": "இது உங்கள் தக்காளியில் பாக்டீரியா வாடல் போலத் தெரிகிறது.", "today": "இன்று வாடிய செடிகளை மண்ணுடன் பிடுங்குங்கள், நீர் நல்ல வரிசைகளுக்குப் போகாமல் தடுங்கள்.", "avoid": "அதே இடத்தில் மீண்டும் தக்காளி, கத்தரி நடாதீர்கள். கருவிகளைக் கழுவாமல் நல்ல செடிகளுக்குப் பயன்படுத்தாதீர்கள்."}
+      }
+    },
+    {
+      "id": "tomato_blossom_end_rot",
+      "crop": "tomato",
+      "symptoms": ["fruit_rot_bottom", "sunken_spots"],
+      "keywords": ["blossom end rot", "కాయ అడుగు కుళ్ళు", "బ్లాసమ్ ఎండ్ రాట్", "फल का निचला सड़न", "ब्लॉसम एंड रॉट", "காயின் அடிப்பகுதி அழுகல்"],
+      "plant_part": ["fruit"],
+      "likely_cause": "Blossom end rot, a calcium and uneven watering problem, not an infection",
+      "actions_today": "Water evenly and regularly, and mulch the soil so moisture stays steady. Remove the affected fruits.",
+      "avoid": "Do not let the soil dry out and then flood it. Do not use extra nitrogen fertiliser without a soil test.",
+      "weather_note": "Triggered by swings between dry spells and heavy watering or rain.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like blossom end rot in your tomato, a watering and calcium problem.", "today": "Today, water evenly and mulch the soil, and remove the affected fruits.", "avoid": "Do not let the soil dry and then flood it, and do not add extra nitrogen without a soil test."},
+        "te": {"problem": "ఇది టమాటాలో కాయ అడుగు కుళ్ళు లెక్క ఉంది, నీళ్లు సరిగ్గా అందకపోవడం, కాల్షియం లోపం వల్ల వస్తది.", "today": "ఇయ్యాల నీళ్లు ఒకే మాదిరి పెట్టుర్రి, మడిల ఆకులు పరువుర్రి, పాడైన కాయలు తీసేయుర్రి.", "avoid": "మట్టి ఎండిపోనిచ్చి ఒక్కసారి నీళ్లు ముంచకండి. మట్టి పరీక్ష లేకుండా ఎక్కువ యూరియా వేయకండి."},
+        "hi": {"problem": "यह आपके टमाटर में फल के निचले सिरे का सड़न (ब्लॉसम एंड रॉट) जैसा लग रहा है, यह पानी और कैल्शियम की कमी से होता है।", "today": "आज समान रूप से पानी दें, मिट्टी पर पलवार बिछाएँ और खराब फल हटा दें।", "avoid": "मिट्टी को सूखने देकर अचानक पानी न भरें। मिट्टी जाँच के बिना ज़्यादा यूरिया न डालें।"},
+        "ta": {"problem": "இது உங்கள் தக்காளியில் காயின் அடிப்பகுதி அழுகல் போலத் தெரிகிறது, தண்ணீர் சீராக இல்லாததாலும் கால்சியம் குறைவாலும் வரும்.", "today": "இன்று தண்ணீரைச் சீராகப் பாய்ச்சுங்கள், மண்ணை மூடாக்கு செய்யுங்கள், சேதமான காய்களை எடுங்கள்.", "avoid": "மண் காய்ந்த பின் திடீரெனத் தண்ணீர் நிரப்பாதீர்கள். மண் பரிசோதனை இல்லாமல் அதிக யூரியா போடாதீர்கள்."}
+      }
+    },
+    {
+      "id": "chilli_leaf_curl_thrips",
+      "crop": "chilli",
+      "symptoms": ["leaf_curl", "leaf_curl_up", "whitefly", "thrips", "crinkled_stunted", "yellowing"],
+      "keywords": ["leaf curl", "thrips", "whitefly", "murda", "ముడత", "తామర పురుగు", "తెల్ల దోమ", "मुरदा", "पत्ती मोड़", "थ्रिप्स", "இலை சுருட்டை", "இலைப்பேன்"],
+      "plant_part": ["leaf", "plant"],
+      "likely_cause": "Chilli leaf curl complex: thrips and whitefly sucking sap, often with a virus",
+      "actions_today": "Put yellow and blue sticky traps and remove heavily curled plants. Check the underside of leaves for tiny insects.",
+      "avoid": "Do not spray on your own or mix medicines. Check the label with your shop or officer first and wear gloves.",
+      "weather_note": "Thrips and whitefly rise in hot dry weather; heavy rain reduces them for a few days.",
+      "rain_matters": false,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like leaf curl in your chilli, caused by thrips and whitefly.", "today": "Today, put yellow and blue sticky traps and pull out the badly curled plants.", "avoid": "Do not spray on your own or mix medicines. Read the label, wear gloves and ask your officer."},
+        "te": {"problem": "ఇది మీ మిరపల తామర పురుగులు, తెల్ల దోమ వల్ల వచ్చిన ఆకు ముడత లెక్క ఉంది.", "today": "ఇయ్యాల పసుపు, నీలం రంగు జిగురు అట్టలు పెట్టుర్రి, బాగా ముడుచుకున్న మొక్కలు పీకేయుర్రి.", "avoid": "మీరే మందులు కలిపి కొట్టకండి. లేబుల్ చదివి, గ్లౌజులు వేసుకుని ఆఫీసర్‌ను అడగండి."},
+        "hi": {"problem": "यह आपकी मिर्च में थ्रिप्स और सफ़ेद मक्खी से होने वाला पत्ती मोड़ जैसा लग रहा है।", "today": "आज पीले और नीले चिपचिपे जाल लगाएँ और बहुत मुड़े पौधे उखाड़ दें।", "avoid": "खुद से दवा न मिलाएँ या छिड़कें। लेबल पढ़ें, दस्ताने पहनें और अधिकारी से पूछें।"},
+        "ta": {"problem": "இது உங்கள் மிளகாயில் இலைப்பேன், வெள்ளை ஈயால் வந்த இலை சுருட்டை போலத் தெரிகிறது.", "today": "இன்று மஞ்சள், நீல ஒட்டுப் பொறிகளை வையுங்கள், மிகவும் சுருண்ட செடிகளைப் பிடுங்குங்கள்.", "avoid": "நீங்களாகவே மருந்துகளைக் கலந்து தெளிக்காதீர்கள். லேபிளைப் படித்து, கையுறை அணிந்து அதிகாரியிடம் கேளுங்கள்."}
+      }
+    },
+    {
+      "id": "chilli_anthracnose",
+      "crop": "chilli",
+      "symptoms": ["sunken_spots", "spots", "brown_spots", "fruit_rot_bottom"],
+      "keywords": ["anthracnose", "die back", "పండు కుళ్ళు తెగులు", "ఆంత్రాక్నోస్", "एन्थ्रेक्नोज", "फल सड़न", "ஆந்த்ராக்னோஸ்", "காய் அழுகல்"],
+      "plant_part": ["fruit"],
+      "likely_cause": "Anthracnose (fungal) causing sunken dark spots on chilli fruit",
+      "actions_today": "Pick off and destroy spotted fruits, and keep the field free of old plant waste. Do not let water stand around plants.",
+      "avoid": "Do not store or dry spotted fruits with healthy ones. Do not spray before checking the label with your shop.",
+      "weather_note": "Spreads fast in warm, wet and humid weather, mostly at fruit ripening.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like anthracnose on your chilli fruit.", "today": "Today, pick and destroy the spotted fruits and clear old plant waste.", "avoid": "Do not dry spotted fruits with healthy ones, and do not spray before checking the label."},
+        "te": {"problem": "ఇది మిరప కాయలకు వచ్చిన ఆంత్రాక్నోస్ (కాయ కుళ్ళు తెగులు) లెక్క ఉంది.", "today": "ఇయ్యాల మచ్చలున్న కాయలు కోసి నాశనం చేయుర్రి, పాత మొక్కల చెత్త తీసేయుర్రి.", "avoid": "మచ్చల కాయలను మంచి కాయలతోని కలిపి ఆరబెట్టకండి. లేబుల్ చూడకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपकी मिर्च के फलों में एन्थ्रेक्नोज (फल सड़न) जैसा लग रहा है।", "today": "आज धब्बे वाले फल तोड़कर नष्ट करें और पुराना पौध-कचरा साफ़ करें।", "avoid": "धब्बे वाले फल स्वस्थ फलों के साथ न सुखाएँ। लेबल देखे बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் மிளகாய்க் காய்களில் ஆந்த்ராக்னோஸ் (காய் அழுகல்) போலத் தெரிகிறது.", "today": "இன்று புள்ளி உள்ள காய்களைப் பறித்து அழியுங்கள், பழைய செடிக் குப்பையை அகற்றுங்கள்.", "avoid": "புள்ளிக் காய்களை நல்ல காய்களுடன் சேர்த்துக் காய வைக்காதீர்கள். லேபிளைப் பார்க்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "chilli_fruit_borer",
+      "crop": "chilli",
+      "symptoms": ["fruit_hole", "caterpillar"],
+      "keywords": ["fruit borer", "helicoverpa", "కాయ తొలుచు పురుగు", "फल छेदक", "காய்த் துளைப்பான்"],
+      "plant_part": ["fruit"],
+      "likely_cause": "Fruit borer caterpillar eating into chilli pods",
+      "actions_today": "Collect and destroy holed pods and caterpillars. Put pheromone traps to see how many moths are about.",
+      "avoid": "Do not leave fallen pods in the field. Do not spray without checking the label and wearing gloves.",
+      "weather_note": "More moths in warm dry weather during flowering and fruiting.",
+      "rain_matters": false,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like fruit borer caterpillar in your chilli.", "today": "Today, collect and destroy the holed pods and put pheromone traps.", "avoid": "Do not leave fallen pods in the field, and do not spray without the label and gloves."},
+        "te": {"problem": "ఇది మిరపల కాయ తొలుచు పురుగు లెక్క ఉంది.", "today": "ఇయ్యాల బెజ్జాలున్న కాయలు ఏరి నాశనం చేయుర్రి, లింగాకర్షణ బుట్టలు పెట్టుర్రి.", "avoid": "రాలిన కాయలను పొలంల వదలకండి. లేబుల్, గ్లౌజులు లేకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपकी मिर्च में फल छेदक इल्ली जैसा लग रहा है।", "today": "आज छेद वाली फलियाँ चुनकर नष्ट करें और फेरोमोन ट्रैप लगाएँ।", "avoid": "गिरी हुई फलियाँ खेत में न छोड़ें। लेबल और दस्तानों के बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் மிளகாயில் காய்த் துளைப்பான் புழு போலத் தெரிகிறது.", "today": "இன்று துளை உள்ள காய்களைப் பொறுக்கி அழியுங்கள், இனக்கவர்ச்சிப் பொறி வையுங்கள்.", "avoid": "விழுந்த காய்களை வயலில் விடாதீர்கள். லேபிள், கையுறை இல்லாமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "paddy_blast",
+      "crop": "paddy",
+      "symptoms": ["blast_spot", "spots", "brown_spots", "white_ear"],
+      "keywords": ["blast", "neck blast", "అగ్గి తెగులు", "అగ్గి", "బ్లాస్ట్", "झोंका रोग", "ब्लास्ट", "குலை நோய்"],
+      "plant_part": ["leaf", "panicle"],
+      "likely_cause": "Rice blast (fungal), diamond-shaped spots with grey centres",
+      "actions_today": "Walk the field and note how many plants have spots. Drain any standing water for a day and stop extra nitrogen top-dressing.",
+      "avoid": "Do not apply extra urea now. Do not spray without checking the label with your shop or officer.",
+      "weather_note": "Worse with cloudy skies, drizzle, heavy dew and too much nitrogen.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like blast disease in your paddy.", "today": "Today, check how many plants have spots, and stop extra nitrogen fertiliser.", "avoid": "Do not add more urea now, and do not spray without checking the label."},
+        "te": {"problem": "ఇది వరిల అగ్గి తెగులు (బ్లాస్ట్) లెక్క ఉంది.", "today": "ఇయ్యాల ఎన్ని మొక్కలకు మచ్చలున్నయో చూడుర్రి, ఎక్కువ యూరియా వేయడం ఆపుర్రి.", "avoid": "ఇప్పుడు ఇంకా యూరియా వేయకండి. లేబుల్ చూడకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपके धान में झोंका रोग (ब्लास्ट) जैसा लग रहा है।", "today": "आज देखें कितने पौधों में धब्बे हैं, और नाइट्रोजन खाद डालना रोक दें।", "avoid": "अभी और यूरिया न डालें। लेबल देखे बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் நெல்லில் குலை நோய் (பிளாஸ்ட்) போலத் தெரிகிறது.", "today": "இன்று எத்தனை செடிகளில் புள்ளிகள் உள்ளன எனப் பாருங்கள், கூடுதல் தழைச்சத்து உரம் போடாதீர்கள்.", "avoid": "இப்போது மேலும் யூரியா போடாதீர்கள். லேபிளைப் பார்க்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "paddy_brown_spot",
+      "crop": "paddy",
+      "symptoms": ["brown_spots", "spots", "yellowing"],
+      "keywords": ["brown spot", "bipolaris", "గోధుమ రంగు మచ్చ తెగులు", "బ్రౌన్ స్పాట్", "भूरा धब्बा", "ब्राउन स्पॉट", "பழுப்பு புள்ளி நோய்"],
+      "plant_part": ["leaf"],
+      "likely_cause": "Brown spot (fungal), common in nutrient-poor or water-stressed fields",
+      "actions_today": "Keep a steady water level and apply balanced nutrients as per soil test. Remove weeds around the bunds.",
+      "avoid": "Do not let the field dry out and crack. Do not spray before checking the label with your shop.",
+      "weather_note": "More common with long wet leaf periods and poor soil fertility.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like brown spot disease in your paddy.", "today": "Today, keep the water level steady and clear weeds from the bunds.", "avoid": "Do not let the field dry and crack, and do not spray before checking the label."},
+        "te": {"problem": "ఇది వరిల గోధుమ రంగు మచ్చ తెగులు లెక్క ఉంది.", "today": "ఇయ్యాల నీళ్ల మట్టం ఒకే మాదిరి ఉంచుర్రి, గట్ల మీద కలుపు తీసేయుర్రి.", "avoid": "పొలం ఎండి పగుళ్లు పడనీయకండి. లేబుల్ చూడకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपके धान में भूरा धब्बा रोग जैसा लग रहा है।", "today": "आज पानी का स्तर एक जैसा रखें और मेड़ों से खरपतवार हटाएँ।", "avoid": "खेत को सूखकर फटने न दें। लेबल देखे बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் நெல்லில் பழுப்பு புள்ளி நோய் போலத் தெரிகிறது.", "today": "இன்று தண்ணீர் மட்டத்தைச் சீராக வையுங்கள், வரப்பில் களைகளை அகற்றுங்கள்.", "avoid": "வயல் காய்ந்து வெடிக்க விடாதீர்கள். லேபிளைப் பார்க்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "paddy_bph",
+      "crop": "paddy",
+      "symptoms": ["hopper", "burnt_patches", "yellowing", "wilting"],
+      "keywords": ["brown plant hopper", "bph", "hopper burn", "దోమ పోటు", "గోధుమ రంగు దోమ", "भूरा फुदका", "तेला", "பழுப்பு தத்துப்பூச்சி", "தத்துப்பூச்சி"],
+      "plant_part": ["plant", "stem"],
+      "likely_cause": "Brown planthopper sucking sap at the plant base, causing circular burnt patches",
+      "actions_today": "Look at the base of the plants for small brown hoppers. Drain the field for some days and leave gaps in the rows so air can pass.",
+      "avoid": "Do not apply extra urea. Do not spray without checking the label and do not mix medicines yourself.",
+      "weather_note": "Builds up in humid, cloudy weather and in thick, heavily fertilised crops.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like brown planthopper attack in your paddy.", "today": "Today, check the plant base for small brown hoppers and drain the field for some days.", "avoid": "Do not add more urea, and do not mix or spray medicines without the label."},
+        "te": {"problem": "ఇది వరిల దోమ పోటు (గోధుమ రంగు దోమ) లెక్క ఉంది.", "today": "ఇయ్యాల మొక్కల మొదల్ల చిన్న గోధుమ రంగు దోమలున్నయేమో చూడుర్రి, కొన్ని రోజులు నీళ్లు తీసేయుర్రి.", "avoid": "ఇంకా యూరియా వేయకండి. లేబుల్ లేకుండా మందులు కలిపి కొట్టకండి."},
+        "hi": {"problem": "यह आपके धान में भूरा फुदका (बीपीएच) के हमले जैसा लग रहा है।", "today": "आज पौधे के निचले हिस्से में छोटे भूरे फुदके देखें और कुछ दिन खेत से पानी निकाल दें।", "avoid": "और यूरिया न डालें। लेबल के बिना दवा न मिलाएँ या छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் நெல்லில் பழுப்பு தத்துப்பூச்சித் தாக்குதல் போலத் தெரிகிறது.", "today": "இன்று செடியின் அடியில் சிறிய பழுப்பு தத்துப்பூச்சிகள் உள்ளனவா எனப் பாருங்கள், சில நாட்கள் வயலில் நீரை வடியுங்கள்.", "avoid": "மேலும் யூரியா போடாதீர்கள். லேபிள் இல்லாமல் மருந்துகளைக் கலந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "paddy_sheath_blight",
+      "crop": "paddy",
+      "symptoms": ["sheath_lesion", "spots", "water_soaked", "brown_spots"],
+      "keywords": ["sheath blight", "rhizoctonia", "మాగుడు తెగులు", "షీత్ బ్లైట్", "आवरण झुलसा", "शीथ ब्लाइट", "உறை கருகல்"],
+      "plant_part": ["stem", "leaf"],
+      "likely_cause": "Sheath blight (fungal), oval greenish-grey lesions on the stem near the water line",
+      "actions_today": "Remove weeds and dead plant parts from the bunds, and lower the plant density if it is very thick. Keep water level moderate.",
+      "avoid": "Do not apply extra nitrogen. Do not spray without checking the label with your shop.",
+      "weather_note": "Spreads with high humidity, warm weather and dense crop growth.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like sheath blight in your paddy.", "today": "Today, clear weeds and dead plant parts from the bunds and keep the water level moderate.", "avoid": "Do not add extra nitrogen, and do not spray without checking the label."},
+        "te": {"problem": "ఇది వరిల మాగుడు తెగులు (షీత్ బ్లైట్) లెక్క ఉంది.", "today": "ఇయ్యాల గట్ల మీద కలుపు, చచ్చిన ఆకులు తీసేయుర్రి, నీళ్ల మట్టం మోస్తరుగా ఉంచుర్రి.", "avoid": "ఎక్కువ నత్రజని ఎరువు వేయకండి. లేబుల్ చూడకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपके धान में आवरण झुलसा (शीथ ब्लाइट) जैसा लग रहा है।", "today": "आज मेड़ों से खरपतवार और सूखे पौध-भाग हटाएँ और पानी का स्तर मध्यम रखें।", "avoid": "अतिरिक्त नाइट्रोजन न डालें। लेबल देखे बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் நெல்லில் உறை கருகல் நோய் போலத் தெரிகிறது.", "today": "இன்று வரப்பில் களைகளையும் காய்ந்த பாகங்களையும் அகற்றுங்கள், தண்ணீர் மட்டத்தை மிதமாக வையுங்கள்.", "avoid": "கூடுதல் தழைச்சத்து உரம் போடாதீர்கள். லேபிளைப் பார்க்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "paddy_stem_borer",
+      "crop": "paddy",
+      "symptoms": ["dead_heart", "white_ear", "caterpillar"],
+      "keywords": ["stem borer", "dead heart", "white ear", "కాండం తొలుచు పురుగు", "తెల్ల కంకి", "మొవ్వు ఎండు", "तना छेदक", "सफेद बाली", "தண்டுத் துளைப்பான்", "வெண் கதிர்"],
+      "plant_part": ["stem", "panicle", "plant"],
+      "likely_cause": "Yellow stem borer, causing dead hearts early and white ears later",
+      "actions_today": "Pull out a few dead-heart tillers and look for a worm inside the stem. Put pheromone traps and clip off egg masses from leaf tips if you see them.",
+      "avoid": "Do not leave stubble in the field after harvest. Do not spray without checking the label and wearing gloves.",
+      "weather_note": "Moth flights increase in warm humid weather after the first rains.",
+      "rain_matters": false,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like stem borer damage in your paddy.", "today": "Today, pull a dead tiller to look for a worm inside, and put pheromone traps.", "avoid": "Do not leave stubble in the field after harvest, and do not spray without the label and gloves."},
+        "te": {"problem": "ఇది వరిల కాండం తొలుచు పురుగు నష్టం లెక్క ఉంది.", "today": "ఇయ్యాల ఎండిన మొవ్వు ఒకటి పీకి లోపల పురుగు ఉందో చూడుర్రి, లింగాకర్షణ బుట్టలు పెట్టుర్రి.", "avoid": "కోత తర్వాత మొదళ్లను పొలంల వదలకండి. లేబుల్, గ్లౌజులు లేకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपके धान में तना छेदक के नुकसान जैसा लग रहा है।", "today": "आज एक सूखा कल्ला खींचकर अंदर कीड़ा देखें और फेरोमोन ट्रैप लगाएँ।", "avoid": "कटाई के बाद ठूँठ खेत में न छोड़ें। लेबल और दस्तानों के बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் நெல்லில் தண்டுத் துளைப்பான் சேதம் போலத் தெரிகிறது.", "today": "இன்று காய்ந்த தூரை இழுத்து உள்ளே புழு உள்ளதா எனப் பாருங்கள், இனக்கவர்ச்சிப் பொறி வையுங்கள்.", "avoid": "அறுவடைக்குப் பின் தாள்களை வயலில் விடாதீர்கள். லேபிள், கையுறை இல்லாமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "cotton_pink_bollworm",
+      "crop": "cotton",
+      "symptoms": ["pink_worm", "fruit_hole", "caterpillar"],
+      "keywords": ["pink bollworm", "గులాబీ రంగు పురుగు", "గులాబి కాయ తొలుచు పురుగు", "గులాబీ రంగు కాయ తొలుచు పురుగు", "गुलाबी सुंडी", "गुलाबी इल्ली", "இளஞ்சிவப்பு காய்ப்புழு"],
+      "plant_part": ["boll", "fruit"],
+      "likely_cause": "Pink bollworm feeding inside cotton bolls",
+      "actions_today": "Open a few bolls and count worms. Collect and destroy rosette flowers and damaged bolls, and put pheromone traps.",
+      "avoid": "Do not leave plant waste or old bolls in the field after picking. Do not spray without checking the label with your officer.",
+      "weather_note": "Builds up through the season, especially in late-sown cotton and dry spells.",
+      "rain_matters": false,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like pink bollworm in your cotton.", "today": "Today, open a few bolls to count worms, destroy damaged bolls and put pheromone traps.", "avoid": "Do not leave old bolls or plant waste in the field, and do not spray without checking the label."},
+        "te": {"problem": "ఇది పత్తిల గులాబీ రంగు పురుగు లెక్క ఉంది.", "today": "ఇయ్యాల కొన్ని కాయలు విప్పి పురుగులు లెక్క చూడుర్రి, పాడైన కాయలు నాశనం చేయుర్రి, లింగాకర్షణ బుట్టలు పెట్టుర్రి.", "avoid": "పత్తి ఏరిన తర్వాత పాత కాయలు, మొక్కల చెత్త పొలంల వదలకండి. లేబుల్ చూడకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपकी कपास में गुलाबी सुंडी जैसा लग रहा है।", "today": "आज कुछ डोडे खोलकर सुंडी गिनें, खराब डोडे नष्ट करें और फेरोमोन ट्रैप लगाएँ।", "avoid": "तुड़ाई के बाद पुराने डोडे या पौध-कचरा खेत में न छोड़ें। लेबल देखे बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் பருத்தியில் இளஞ்சிவப்பு காய்ப்புழு போலத் தெரிகிறது.", "today": "இன்று சில காய்களைப் பிரித்துப் புழுக்களை எண்ணுங்கள், சேதமான காய்களை அழியுங்கள், இனக்கவர்ச்சிப் பொறி வையுங்கள்.", "avoid": "பறித்த பின் பழைய காய்கள், செடிக் குப்பையை வயலில் விடாதீர்கள். லேபிளைப் பார்க்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "cotton_whitefly",
+      "crop": "cotton",
+      "symptoms": ["whitefly", "leaf_curl", "yellowing", "sticky_honeydew"],
+      "keywords": ["whitefly", "white fly", "తెల్ల దోమ", "सफेद मक्खी", "வெள்ளை ஈ"],
+      "plant_part": ["leaf", "plant"],
+      "likely_cause": "Whitefly sucking sap, leaving sticky honeydew and sooty mould",
+      "actions_today": "Turn leaves over and count the small white flies. Put yellow sticky traps and remove weeds that host whitefly.",
+      "avoid": "Do not spray the same medicine again and again. Do not spray without checking the label and wearing gloves.",
+      "weather_note": "Whitefly builds up in warm dry weather and can be pushed down by heavy rain.",
+      "rain_matters": false,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like whitefly attack in your cotton.", "today": "Today, turn the leaves over to count whiteflies, and put yellow sticky traps.", "avoid": "Do not repeat the same spray again and again, and do not spray without the label and gloves."},
+        "te": {"problem": "ఇది పత్తిల తెల్ల దోమ దాడి లెక్క ఉంది.", "today": "ఇయ్యాల ఆకులు తిప్పి చూసి తెల్ల దోమలు లెక్క చూడుర్రి, పసుపు జిగురు అట్టలు పెట్టుర్రి.", "avoid": "ఒకే మందు మళ్ల మళ్ల కొట్టకండి. లేబుల్, గ్లౌజులు లేకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपकी कपास में सफ़ेद मक्खी के हमले जैसा लग रहा है।", "today": "आज पत्तों को पलटकर सफ़ेद मक्खी गिनें और पीले चिपचिपे जाल लगाएँ।", "avoid": "एक ही दवा बार-बार न छिड़कें। लेबल और दस्तानों के बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் பருத்தியில் வெள்ளை ஈத் தாக்குதல் போலத் தெரிகிறது.", "today": "இன்று இலைகளைத் திருப்பி வெள்ளை ஈக்களை எண்ணுங்கள், மஞ்சள் ஒட்டுப் பொறிகளை வையுங்கள்.", "avoid": "ஒரே மருந்தை மீண்டும் மீண்டும் தெளிக்காதீர்கள். லேபிள், கையுறை இல்லாமல் தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "maize_fall_armyworm",
+      "crop": "maize",
+      "symptoms": ["whorl_damage", "caterpillar", "leaf_holes"],
+      "keywords": ["fall armyworm", "armyworm", "faw", "కత్తెర పురుగు", "లద్దె పురుగు", "ఫాల్ ఆర్మీవర్మ్", "फॉल आर्मीवर्म", "सैनिक कीट", "படைப்புழு", "அமெரிக்கன் படைப்புழு"],
+      "plant_part": ["leaf", "whorl", "plant"],
+      "likely_cause": "Fall armyworm caterpillars feeding in the whorl",
+      "actions_today": "Check 20 plants for ragged leaves and droppings in the whorl, and crush egg masses and small caterpillars by hand. Put pheromone traps.",
+      "avoid": "Do not delay checking, as caterpillars grow fast. Do not spray without checking the label, and wear gloves and a mask.",
+      "weather_note": "Moths fly more in warm weather, and heavy rain washes small caterpillars out of the whorl.",
+      "rain_matters": false,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like fall armyworm in your maize.", "today": "Today, check plants for ragged leaves and droppings in the whorl, and crush egg masses and small caterpillars.", "avoid": "Do not wait, as the caterpillars grow fast, and do not spray without the label, gloves and a mask."},
+        "te": {"problem": "ఇది మొక్కజొన్నల కత్తెర పురుగు (ఫాల్ ఆర్మీవర్మ్) లెక్క ఉంది.", "today": "ఇయ్యాల మొవ్వులో నమిలిన ఆకులు, పురుగు ఎరువు ఉన్నయేమో చూడుర్రి, గుడ్ల గుంపులు, చిన్న పురుగులు చేత్తోనే నలిపేయుర్రి.", "avoid": "ఆలస్యం చేయకండి, పురుగులు తొందరగా పెరుగుతయి. లేబుల్, గ్లౌజులు, మాస్క్ లేకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपकी मक्का में फॉल आर्मीवर्म जैसा लग रहा है।", "today": "आज पौधों की गोभ में कटे पत्ते और मल देखें, अंडों के गुच्छे और छोटी इल्लियाँ हाथ से मसल दें।", "avoid": "देर न करें, इल्लियाँ जल्दी बढ़ती हैं। लेबल, दस्ताने और मास्क के बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் மக்காச்சோளத்தில் படைப்புழு போலத் தெரிகிறது.", "today": "இன்று குருத்தில் கடிபட்ட இலைகள், புழுவின் எச்சம் உள்ளதா எனப் பாருங்கள், முட்டைக் குவியல், சிறு புழுக்களைக் கையால் நசுக்குங்கள்.", "avoid": "தாமதிக்காதீர்கள், புழுக்கள் வேகமாக வளரும். லேபிள், கையுறை, முகமூடி இல்லாமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "maize_leaf_blight",
+      "crop": "maize",
+      "symptoms": ["cigar_lesion", "spots", "brown_spots", "burnt_patches"],
+      "keywords": ["leaf blight", "turcicum", "ఆకు మాడు తెగులు", "लीफ ब्लाइट", "पत्ती झुलसा", "இலைக் கருகல்"],
+      "plant_part": ["leaf"],
+      "likely_cause": "Turcicum leaf blight (fungal), long grey-brown cigar-shaped lesions",
+      "actions_today": "Remove the worst leaves where possible and clear crop residue from the last season. Make sure the field drains well.",
+      "avoid": "Do not grow maize after maize in the same field. Do not spray before checking the label with your shop.",
+      "weather_note": "Favoured by cool, humid and rainy weather with heavy dew.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like leaf blight in your maize.", "today": "Today, clear old crop residue and make sure water drains out of the field.", "avoid": "Do not grow maize after maize in the same field, and do not spray before checking the label."},
+        "te": {"problem": "ఇది మొక్కజొన్నల ఆకు మాడు తెగులు లెక్క ఉంది.", "today": "ఇయ్యాల పాత పంట చెత్త తీసేయుర్రి, పొలంల నీళ్లు నిలవకుండా చూడుర్రి.", "avoid": "అదే పొలంల మళ్ల మొక్కజొన్న వేయకండి. లేబుల్ చూడకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपकी मक्का में पत्ती झुलसा (लीफ ब्लाइट) जैसा लग रहा है।", "today": "आज पुराना फसल-अवशेष हटाएँ और खेत से पानी निकलने का रास्ता ठीक करें।", "avoid": "उसी खेत में मक्का के बाद मक्का न लगाएँ। लेबल देखे बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் மக்காச்சோளத்தில் இலைக் கருகல் போலத் தெரிகிறது.", "today": "இன்று பழைய பயிர்க் கழிவுகளை அகற்றுங்கள், வயலில் நீர் வடிய வழி செய்யுங்கள்.", "avoid": "அதே வயலில் மக்காச்சோளத்துக்குப் பின் மீண்டும் மக்காச்சோளம் நடாதீர்கள். லேபிளைப் பார்க்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "groundnut_tikka",
+      "crop": "groundnut",
+      "symptoms": ["spots", "brown_spots", "ring_halo", "early_leaf_drop", "yellowing"],
+      "keywords": ["tikka", "leaf spot", "టిక్కా తెగులు", "ఆకు మచ్చ తెగులు", "टिक्का", "पत्ती धब्बा", "டிக்கா", "இலைப்புள்ளி"],
+      "plant_part": ["leaf"],
+      "likely_cause": "Tikka leaf spot (fungal), dark spots with a yellow halo that drop leaves early",
+      "actions_today": "Remove badly spotted leaves where you can and clear old groundnut residue from the field edge. Check how many plants are affected.",
+      "avoid": "Do not leave old crop residue near the new crop. Do not spray before checking the label with your shop.",
+      "weather_note": "Spreads fast in humid, cloudy and rainy weather.",
+      "rain_matters": true,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like tikka leaf spot in your groundnut.", "today": "Today, remove badly spotted leaves and clear old crop residue from the field edge.", "avoid": "Do not leave old residue near the new crop, and do not spray before checking the label."},
+        "te": {"problem": "ఇది వేరుశనగల టిక్కా ఆకు మచ్చ తెగులు లెక్క ఉంది.", "today": "ఇయ్యాల బాగా మచ్చలున్న ఆకులు తీసేయుర్రి, పొలం గట్ల దగ్గర పాత పంట చెత్త తీసేయుర్రి.", "avoid": "కొత్త పంట దగ్గర పాత చెత్త వదలకండి. లేబుల్ చూడకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपकी मूंगफली में टिक्का पत्ती धब्बा रोग जैसा लग रहा है।", "today": "आज बहुत धब्बे वाले पत्ते हटाएँ और खेत की मेड़ से पुराना फसल-अवशेष साफ़ करें।", "avoid": "नई फसल के पास पुराना अवशेष न छोड़ें। लेबल देखे बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் நிலக்கடலையில் டிக்கா இலைப்புள்ளி நோய் போலத் தெரிகிறது.", "today": "இன்று மிகவும் புள்ளி உள்ள இலைகளை அகற்றுங்கள், வரப்பில் பழைய பயிர்க் கழிவுகளை அகற்றுங்கள்.", "avoid": "புதிய பயிர் அருகே பழைய கழிவை விடாதீர்கள். லேபிளைப் பார்க்காமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    },
+    {
+      "id": "pulses_pod_borer",
+      "crop": "pulses",
+      "symptoms": ["fruit_hole", "caterpillar", "pod_hole"],
+      "keywords": ["pod borer", "helicoverpa", "కాయ తొలుచు పురుగు", "శనగ పచ్చ పురుగు", "फली छेदक", "इल्ली", "காய்ப்புழு", "காய்த் துளைப்பான்"],
+      "plant_part": ["pod", "fruit"],
+      "likely_cause": "Pod borer caterpillar (Helicoverpa) feeding on flowers and pods",
+      "actions_today": "Shake plants over a cloth or look for green caterpillars and holed pods, and pick them off by hand. Put pheromone traps and bird perches.",
+      "avoid": "Do not wait until pods are heavily damaged. Do not spray without checking the label and wearing gloves.",
+      "weather_note": "Moths are active in cloudy, humid weather around flowering.",
+      "rain_matters": false,
+      "source": "PJTSAU / ICAR advisory - demo data",
+      "reply": {
+        "en": {"problem": "This looks like pod borer caterpillar in your pulse crop.", "today": "Today, look for caterpillars and holed pods, pick them by hand and put pheromone traps.", "avoid": "Do not wait until pods are badly damaged, and do not spray without the label and gloves."},
+        "te": {"problem": "ఇది మీ పప్పు పంటల కాయ తొలుచు పురుగు లెక్క ఉంది.", "today": "ఇయ్యాల పురుగులు, బెజ్జాలున్న కాయలు వెతికి చేత్తోనే ఏరేయుర్రి, లింగాకర్షణ బుట్టలు పెట్టుర్రి.", "avoid": "కాయలు బాగా పాడయ్యే దాకా ఆగకండి. లేబుల్, గ్లౌజులు లేకుండా మందు కొట్టకండి."},
+        "hi": {"problem": "यह आपकी दलहन फसल में फली छेदक इल्ली जैसा लग रहा है।", "today": "आज इल्लियाँ और छेद वाली फलियाँ ढूँढकर हाथ से चुनें और फेरोमोन ट्रैप लगाएँ।", "avoid": "फलियाँ ज़्यादा खराब होने तक न रुकें। लेबल और दस्तानों के बिना दवा न छिड़कें।"},
+        "ta": {"problem": "இது உங்கள் பருப்புப் பயிரில் காய்த் துளைப்பான் புழு போலத் தெரிகிறது.", "today": "இன்று புழுக்களையும் துளை உள்ள காய்களையும் தேடிக் கையால் பொறுக்குங்கள், இனக்கவர்ச்சிப் பொறி வையுங்கள்.", "avoid": "காய்கள் மிகவும் சேதமாகும் வரை காத்திருக்காதீர்கள். லேபிள், கையுறை இல்லாமல் மருந்து தெளிக்காதீர்கள்."}
+      }
+    }
+  ]
+}

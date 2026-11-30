@@ -1,0 +1,57 @@
+"""Smoke test: python -m pytest   (or: python test_smoke.py)"""
+from fastapi.testclient import TestClient
+
+import providers
+from main import app
+
+# no network in tests: pretend the weather API is down
+providers.get_weather = lambda lat, lon: {"ok": False, "past_mm": None, "next_mm": None, "source": "open-meteo"}
+
+client = TestClient(app)
+
+
+def ask(transcript, confidence=0.9, lang="te", context=None):
+    r = client.post("/api/understand", json={"transcript": transcript, "confidence": confidence, "lang": lang, "context": context or {}})
+    assert r.status_code == 200
+    return r.json()
+
+
+def test_health():
+    d = client.get("/api/health").json()
+    assert d["status"] == "ok" and d["kb_entries"] >= 20 and d["stt"] == "browser"
+
+
+def test_demo1_early_blight():
+    d = ask("టమాటా ఆకుల మీద గోధుమ రంగు మచ్చలు, చుట్టూ పసుపు రింగులు, వర్షం తర్వాత వచ్చాయి")
+    assert d["action"] == "answer" and d["reply"]["entry_id"] == "tomato_early_blight" and d["reply"]["rain_key"] == "rain_past"
+
+
+def test_demo2_chilli_mixed_language_safety():
+    d = ask("mirchi pantalo aakulu mudatha padutunnayi, chinna white purugulu unnayi, spray cheyyala?")
+    assert d["action"] == "answer" and d["reply"]["entry_id"] == "chilli_leaf_curl_thrips" and d["reply"]["safety_key"] == "safety_spray"
+
+
+def test_noise_bands():
+    assert ask("tomato spots", 0.4)["action"] == "retry"
+    d = ask("tomato spots", 0.35, context={"noise_fails": 1})
+    assert d["action"] == "noise_offer"
+    assert ask("టమాటా ఆకుల మీద గోధుమ రంగు మచ్చలు", 0.75)["action"] == "confirm"
+
+
+def test_followup_and_cap():
+    assert ask("my plant has a problem")["prompt"] == "ask_crop"
+    assert ask("my plant has a problem", context={"asked": 3})["action"] == "escalate"
+
+
+def test_safety_and_offtopic():
+    assert ask("tomato early blight how much ml per litre should I mix")["prompt"] == "dose_safety"
+    assert ask("what is the cricket score today")["action"] == "offtopic"
+    assert ask("banana leaves have spots")["action"] == "unsupported_crop"
+    assert ask("tomato leaves spots, whole field is affected")["prompt"] == "widespread"
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)

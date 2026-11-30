@@ -1,0 +1,136 @@
+"""Kisan Vaani API (FastAPI). Stateless understanding + SQLite escalations."""
+import os
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+
+import database as db
+import providers
+import understand as u
+
+
+@asynccontextmanager
+async def lifespan(_):
+    db.init()
+    yield
+
+
+app = FastAPI(title="Kisan Vaani API", lifespan=lifespan)
+
+
+@app.get("/api/health")
+def health():
+    keys = {"sarvam": bool(os.getenv("SARVAM_API_KEY")), "gemini": bool(os.getenv("GEMINI_API_KEY")), "anthropic": bool(os.getenv("ANTHROPIC_API_KEY"))}
+    llm = providers.llm_name() or "none"
+    return {
+        "status": "ok",
+        "stt": "sarvam" if keys["sarvam"] else "browser",
+        "tts": "sarvam" if keys["sarvam"] else "browser",
+        "understanding": "rules" if llm == "none" else f"rules+{llm}",
+        "llm": llm,
+        "weather": "open-meteo",
+        "keys": keys,
+        "kb": "demo data",
+        "kb_entries": len(u.KB),
+    }
+
+
+class UnderstandIn(BaseModel):
+    transcript: str = ""
+    confidence: float | None = None
+    lang: str = "te"
+    context: dict = {}
+    lat: float | None = None
+    lon: float | None = None
+    stt_lang: str | None = None
+
+
+# ------------------------------------------------------------------ optional Sarvam voice
+
+@app.post("/api/stt")
+async def stt(audio: UploadFile = File(...), lang: str = Form("")):
+    if not os.getenv("SARVAM_API_KEY"):
+        raise HTTPException(501, "SARVAM_API_KEY not set: the browser speech engine is used instead")
+    out = providers.sarvam_stt(await audio.read(), audio.content_type or "")
+    if not out:
+        raise HTTPException(502, "Sarvam speech-to-text failed")
+    return out
+
+
+class TtsIn(BaseModel):
+    text: str
+    lang: str = "te-IN"
+
+
+@app.post("/api/tts")
+def tts(body: TtsIn):
+    if not os.getenv("SARVAM_API_KEY"):
+        raise HTTPException(501, "SARVAM_API_KEY not set: the browser voice is used instead")
+    out = providers.sarvam_tts(body.text, body.lang)
+    if not out:
+        raise HTTPException(502, "Sarvam text-to-speech failed")
+    return out
+
+
+@app.post("/api/understand")
+def understand(body: UnderstandIn):
+    return u.understand(body.model_dump())
+
+
+# ------------------------------------------------------------------ escalations
+
+@app.post("/api/escalations")
+async def create_escalation(
+    device_id: str = Form(...),
+    lang: str = Form("te"),
+    transcript: str = Form(""),
+    crop: str = Form(""),
+    lat: float | None = Form(None),
+    lon: float | None = Form(None),
+    reason: str = Form("farmer_request"),
+    photo: UploadFile | None = File(None),
+):
+    data = await photo.read() if photo else None
+    if data and len(data) > 10 * 1024 * 1024:
+        raise HTTPException(413, "photo too large")
+    note = providers.vision_note(data) if data else None  # optional: only if an LLM key is set
+    esc_id = db.create(device_id, lang, transcript, crop, lat, lon, reason, data, note)
+    return {"id": esc_id}
+
+
+@app.get("/api/escalations")
+def list_escalations():
+    return db.list_all()
+
+
+@app.get("/api/escalations/{esc_id}/photo")
+def escalation_photo(esc_id: int):
+    row = db.get(esc_id)
+    if not row or not row["photo_path"]:
+        raise HTTPException(404)
+    return FileResponse(row["photo_path"], media_type="image/jpeg")
+
+
+class ReplyIn(BaseModel):
+    text: str
+    reply_lang: str = "te"
+
+
+@app.post("/api/escalations/{esc_id}/reply")
+def reply_escalation(esc_id: int, body: ReplyIn):
+    if not db.get(esc_id):
+        raise HTTPException(404)
+    text = body.text.strip()
+    if not text:
+        raise HTTPException(400, "empty reply")
+    translated = providers.llm_translate(text, body.reply_lang)  # None if no LLM key
+    db.reply(esc_id, translated or text, body.reply_lang, text)
+    return {"id": esc_id, "translated": bool(translated), "reply_text": translated or text}
+
+
+@app.get("/api/replies")
+def replies(device_id: str):
+    """Polled by the farmer screen every 5 seconds."""
+    return {"replies": db.replies_for(device_id), "open": db.open_for(device_id)}

@@ -1,0 +1,133 @@
+{
+  "_note": "Synonym map for the keyless rule-based understanding. Telugu / Hindi / Tamil script, romanised words and English all map to the same canonical crop, symptom and plant-part terms used in kb.json. Matching is longest-phrase-first, so 'తెల్ల దోమ' (whitefly) wins over a bare 'దోమ'.",
+
+  "crops": {
+    "tomato": ["tomato", "tomatoes", "tamata", "tamota", "tomaato", "టమాటా", "టమోటా", "టమాట", "టొమాటో", "టమాటో", "टमाटर", "टमाटो", "தக்காளி", "thakkali", "takkali"],
+    "chilli": ["chilli", "chili", "chillies", "mirchi", "mirapa", "mirapakaya", "mirapakayalu", "mirch", "మిరప", "మిర్చి", "మిరపకాయ", "మిరపకాయలు", "మిరప్", "मिर्च", "मिर्ची", "மிளகாய்", "milagai", "milakai"],
+    "paddy": ["paddy", "rice", "vari", "vadlu", "వరి", "వడ్లు", "వరి పంట", "धान", "चावल", "dhaan", "dhan", "नेल", "நெல்", "nel"],
+    "cotton": ["cotton", "patti", "kapas", "పత్తి", "कपास", "रुई", "பருத்தி", "paruthi"],
+    "maize": ["maize", "corn", "mokkajonna", "makka", "makkai", "మొక్కజొన్న", "మక్కలు", "మక్క", "मक्का", "मक्के", "மக்காச்சோளம்", "makkacholam"],
+    "groundnut": ["groundnut", "peanut", "peanuts", "verusenaga", "verusanaga", "వేరుశనగ", "వేరుసెనగ", "వేరుశెనగ", "मूंगफली", "मूँगफली", "moongfali", "mungfali", "நிலக்கடலை", "nilakadalai", "verkadalai"],
+    "pulses": ["pulses", "pulse", "redgram", "red gram", "pigeon pea", "pigeonpea", "blackgram", "greengram", "chickpea", "bengal gram", "dal", "tur", "arhar", "kandi", "pesalu", "minumulu", "కంది", "కందులు", "పెసర", "పెసలు", "మినుములు", "శనగ", "శనగలు", "అలసంద", "अरहर", "तूर", "दाल", "दलहन", "चना", "उड़द", "मूंग", "துவரை", "உளுந்து", "பாசிப்பயறு", "பருப்பு", "கடலை"]
+  },
+
+  "unsupported_crops": {
+    "banana": ["banana", "arati", "అరటి", "केला", "வாழை"],
+    "sugarcane": ["sugarcane", "చెరకు", "गन्ना", "கரும்பு"],
+    "wheat": ["wheat", "గోధుమ పంట", "गेहूं", "गेहूँ", "கோதுமை"],
+    "mango": ["mango", "మామిడి", "आम", "மாம்பழம்", "மாமரம்"],
+    "onion": ["onion", "ఉల్లి", "उल्लि", "प्याज", "வெங்காயம்"],
+    "brinjal": ["brinjal", "eggplant", "వంకాయ", "बैंगन", "கத்தரி"],
+    "potato": ["potato", "బంగాళాదుంప", "आलू", "உருளை"],
+    "apple": ["apple", "ఆపిల్", "सेब", "ஆப்பிள்"],
+    "coconut": ["coconut", "కొబ్బరి", "नारियल", "தென்னை"],
+    "turmeric": ["turmeric", "పసుపు పంట", "हल्दी", "மஞ்சள் பயிர்"]
+  },
+
+  "symptoms": [
+    {"tags": ["whitefly"], "words": ["white fly", "whitefly", "white flies", "white insects", "white insect", "white purugulu", "white purugu", "తెల్ల దోమ", "తెల్ల ఈగ", "తెల్ల పురుగులు", "తెల్ల పురుగు", "తెల్లని పురుగులు", "सफेद मक्खी", "सफ़ेद मक्खी", "सफेद कीड़े", "வெள்ளை ஈ", "வெள்ளை ஈக்கள்", "வெள்ளை பூச்சி", "வெள்ளைப் பூச்சி"]},
+    {"tags": ["thrips"], "words": ["thrips", "tiny insects", "తామర పురుగు", "తామర పురుగులు", "నల్ల తామర", "थ्रिप्स", "रस चूसने वाले", "இலைப்பேன்", "திரிப்ஸ்"]},
+    {"tags": ["hopper"], "words": ["brown plant hopper", "planthopper", "plant hopper", "bph", "hopper", "దోమ పోటు", "గోధుమ రంగు దోమ", "పేనుబంక", "फुदका", "भूरा फुदका", "तेला", "தத்துப்பூச்சி", "பழுப்பு தத்துப்பூச்சி"]},
+    {"tags": ["pink_worm", "fruit_hole", "caterpillar"], "words": ["pink bollworm", "pink worm", "pink caterpillar", "గులాబీ రంగు పురుగు", "గులాబి పురుగు", "గులాబీ పురుగు", "గులాబీ రంగు కాయ తొలుచు పురుగు", "गुलाबी सुंडी", "गुलाबी इल्ली", "இளஞ்சிவப்பு புழு", "இளஞ்சிவப்புக் காய்ப்புழு"]},
+    {"tags": ["whorl_damage", "caterpillar", "leaf_holes"], "words": ["fall armyworm", "armyworm", "army worm", "faw", "కత్తెర పురుగు", "లద్దె పురుగు", "ఆర్మీవర్మ్", "ఫాల్ ఆర్మీవర్మ్", "फॉल आर्मीवर्म", "आर्मीवर्म", "सैनिक कीट", "படைப்புழு", "அமெரிக்கன் படைப்புழு"]},
+    {"tags": ["fruit_hole", "caterpillar"], "words": ["fruit borer", "pod borer", "borer", "holes in fruit", "hole in fruit", "holes in the fruit", "కాయ తొలుచు పురుగు", "కాయ తొలిచే పురుగు", "కాయలో రంధ్రం", "కాయల్లో రంధ్రాలు", "కాయల్ల బెజ్జాలు", "బెజ్జాలు", "బెజ్జం", "फल छेदक", "फली छेदक", "फल में छेद", "फली में छेद", "காய்த் துளைப்பான்", "காய்ப்புழு", "காயில் துளை"]},
+    {"tags": ["caterpillar"], "words": ["caterpillar", "caterpillars", "worm", "worms", "గొంగళి పురుగు", "గొంగళి పురుగులు", "इल्ली", "इल्लियाँ", "सुंडी", "புழு", "புழுக்கள்"]},
+    {"tags": ["caterpillar"], "words": ["పురుగు", "పురుగులు", "purugu", "purugulu", "कीड़ा", "कीड़े", "பூச்சி", "பூச்சிகள்", "insect", "insects", "pest"], "uncertain": true},
+    {"tags": ["dead_heart"], "words": ["dead heart", "deadheart", "మొవ్వు ఎండి", "మొవ్వు చనిపోయి", "కాండం తొలుచు పురుగు", "तना छेदक", "मृत गोभ", "நடுக்குருத்து", "தண்டுத் துளைப்பான்"]},
+    {"tags": ["white_ear"], "words": ["white ear", "white panicle", "white ears", "తెల్ల కంకి", "తెల్ల కంకులు", "सफेद बाली", "सफ़ेद बाली", "வெண் கதிர்", "வெண்கதிர்"]},
+    {"tags": ["blast_spot", "spots", "brown_spots"], "words": ["blast", "neck blast", "diamond shaped spots", "diamond spots", "అగ్గి తెగులు", "అగ్గి", "బ్లాస్ట్", "కంటి ఆకారం మచ్చలు", "झोंका रोग", "ब्लास्ट", "குலை நோய்", "பிளாஸ்ட்"]},
+    {"tags": ["sheath_lesion", "water_soaked"], "words": ["sheath blight", "sheath", "మాగుడు తెగులు", "మాగుడు", "షీత్ బ్లైట్", "आवरण झुलसा", "शीथ ब्लाइट", "உறை கருகல்"]},
+    {"tags": ["sudden_wilt", "wilting"], "words": ["suddenly wilt", "sudden wilt", "wilted overnight", "overnight wilt", "green and wilting", "ఒక్కసారిగా వాడిపోయి", "ఒక్కసారిగా వాడి", "హఠాత్తుగా వాడి", "సడన్ గా వాడి", "ఆకులు పచ్చగానే వాడి", "అకస్మాత్తుగా వాడి", "अचानक मुरझा", "अचानक सूख", "திடீரென வாடி", "திடீரென்று வாடி"]},
+    {"tags": ["wilting"], "words": ["wilt", "wilting", "wilted", "drooping", "droop", "వాడిపోతున్నాయి", "వాడిపోతుంది", "వాడిపోవడం", "వాడిపోయి", "వాడుతున్నాయి", "వడలిపోతున్నాయి", "వడలి", "मुरझा", "मुरझ", "सूख रहे", "வாடு", "வாடி", "வாடல்", "காய்ந்து"]},
+    {"tags": ["fruit_rot_bottom", "sunken_spots"], "words": ["blossom end rot", "bottom of fruit black", "bottom of the fruit black", "fruit bottom black", "black bottom", "కాయ అడుగు భాగం నల్ల", "కాయ అడుగున నల్ల", "కాయ చివర నల్ల", "కాయ కింద నల్ల", "కాయ అడుగు కుళ్ళు", "फल के नीचे काला", "फल के निचले", "ब्लॉसम एंड रॉट", "காயின் அடிப்பகுதி", "காயின் அடியில்"]},
+    {"tags": ["sunken_spots", "spots"], "words": ["sunken spots", "sunken", "anthracnose", "నొక్కుకుపోయిన", "గుంతలు", "సొట్టలు", "ఆంత్రాక్నోస్", "दबे हुए धब्बे", "एन्थ्रेक्नोज", "குழி", "ஆந்த்ராக்னோஸ்"]},
+    {"tags": ["water_soaked"], "words": ["water soaked", "water-soaked", "wet patches", "wet spots", "wet and dark", "నీటిలో తడిసినట్టు", "నీరు కారినట్టు", "తడి మచ్చలు", "తడిగా", "पानी जैसे", "भीगे हुए", "गीले धब्बे", "गीले", "நீர் ஊறிய", "ஈரமான புள்ளி", "ஈரமாக"]},
+    {"tags": ["white_mold"], "words": ["white mold", "white mould", "white fungus", "white powder", "తెల్లని బూజు", "తెల్ల బూజు", "బూజు", "सफेद फफूंद", "फफूंद", "फफूँद", "வெள்ளை பூஞ்சை", "பூஞ்சை"]},
+    {"tags": ["ring_halo"], "words": ["yellow ring", "yellow rings", "yellow halo", "ring", "rings", "halo", "concentric", "రింగులు", "రింగు", "పసుపు రింగులు", "పసుపు వలయాలు", "వలయాలు", "వలయం", "పసుపు చుట్టు", "पीले घेरे", "पीला घेरा", "घेरे", "घेरा", "गोल घेरे", "வளையம்", "வளையங்கள்", "மஞ்சள் வளையம்"]},
+    {"tags": ["brown_spots", "spots"], "words": ["brown spots", "brown spot", "dark spots", "black spots", "gothuma rangu", "గోధుమ రంగు మచ్చ", "గోధుమరంగు మచ్చ", "గోధుమ రంగు మచ్చలు", "నల్ల మచ్చలు", "నల్లని మచ్చలు", "भूरे धब्बे", "भूरा धब्बा", "काले धब्बे", "பழுப்பு புள்ளி", "பழுப்புப் புள்ளி", "கருப்பு புள்ளி", "கருப்புப் புள்ளிகள்"]},
+    {"tags": ["brown_spots"], "words": ["brown", "గోధుమ రంగు", "గోధుమ", "भूरे", "பழுப்பு"]},
+    {"tags": ["spots"], "words": ["spots", "spot", "marks", "machalu", "machha", "మచ్చలు", "మచ్చ", "धब्बे", "धब्बा", "புள்ளிகள்", "புள்ளி"]},
+    {"tags": ["leaf_curl", "leaf_curl_up"], "words": ["curling upward", "curl upward", "curling up", "curl up", "upward curl", "leaves curl up", "ఆకులు పైకి ముడుచుకు", "పైకి ముడుచు", "పైకి ముడత", "ऊपर की ओर मुड़", "ऊपर मुड़", "மேல்நோக்கிச் சுருள", "மேலே சுருள"]},
+    {"tags": ["leaf_curl_up", "leaf_curl", "crinkled_stunted"], "words": ["ముడుచుకుపోతున్నాయి", "ముడుచుకుంటున్నాయి", "ముడుచుకు", "सिकुड़", "सिकुड", "சுருங்க", "சுருங்கி"], "uncertain": true},
+    {"tags": ["leaf_curl"], "words": ["leaf curl", "curl", "curling", "curled", "mudatha", "mudata", "ముడత", "ముడతలు", "ముడుచుకుపోయి", "మడత", "మడతలు", "कर्ल", "मुड़", "मुड़ना", "मरोड़", "ऐंठन", "சுருட்டை", "சுருள்", "சுருண்டு", "சுருட்டு"]},
+    {"tags": ["crinkled_stunted"], "words": ["stunted", "small leaves", "not growing", "growth stopped", "పెరుగుదల ఆగిపోయింది", "ఎదుగుదల లేదు", "చిన్నగా", "గిడసబారి", "बौना", "छोटे पत्ते", "वृद्धि रुक", "வளர்ச்சி இல்லை", "வளராமல்"]},
+    {"tags": ["burnt_patches"], "words": ["hopper burn", "burnt patches", "burnt", "burning", "scorched", "మాడిపోయినట్టు", "మాడిపోతున్నాయి", "మాడి", "కాలిపోయినట్టు", "झुलस", "जल गई", "जले हुए", "கருகி", "கருகல்", "கருகிய"]},
+    {"tags": ["yellowing"], "words": ["yellowing", "yellow leaves", "turning yellow", "yellow", "పసుపు రంగు", "పసుపు", "पीले", "पीला", "पीलापन", "மஞ்சள்", "மஞ்சளாக"]},
+    {"tags": ["early_leaf_drop"], "words": ["leaves falling", "leaf drop", "dropping leaves", "ఆకులు రాలిపోతున్నాయి", "ఆకులు రాలి", "రాలుతున్నాయి", "पत्ते गिर", "पत्ते झड़", "இலைகள் உதிர்", "இலை உதிர்"]},
+    {"tags": ["leaf_holes"], "words": ["holes in leaves", "leaf holes", "ragged leaves", "ఆకుల్లో రంధ్రాలు", "ఆకులకు రంధ్రాలు", "पत्तियों में छेद", "இலைகளில் துளை"]}
+  ],
+
+  "parts": {
+    "leaf": ["leaf", "leaves", "aakulu", "aaku", "ఆకు", "ఆకులు", "ఆకుల", "पत्ती", "पत्तियां", "पत्तियाँ", "पत्ते", "पत्तों", "இலை", "இலைகள்", "இலைகளில்"],
+    "fruit": ["fruit", "fruits", "kaya", "kayalu", "కాయ", "కాయలు", "కాయల", "పండు", "పండ్లు", "फल", "फलों", "फली", "फलियाँ", "காய்", "காய்கள்", "பழம்", "காயில்"],
+    "stem": ["stem", "stalk", "kandam", "కాండం", "కాడ", "కొమ్మ", "तना", "तने", "தண்டு", "தண்டில்"],
+    "root": ["root", "roots", "వేరు", "వేర్లు", "जड़", "जड़ें", "வேர்", "வேர்கள்"],
+    "plant": ["plant", "plants", "whole plant", "mokka", "mokkalu", "మొక్క", "మొక్కలు", "पौधा", "पौधे", "पौधों", "செடி", "செடிகள்"],
+    "pod": ["pod", "pods", "చిక్కుడు కాయ", "फली", "காய்"],
+    "boll": ["boll", "bolls", "పత్తి కాయ", "పత్తికాయ", "डोडा", "डोडे", "காய்"],
+    "panicle": ["panicle", "ear head", "earhead", "కంకి", "కంకులు", "बाली", "बालियाँ", "கதிர்"],
+    "whorl": ["whorl", "మొవ్వు", "గొట్టం", "गोभ", "குருத்து"]
+  },
+
+  "rain": ["after rain", "after the rain", "since rain", "rain", "rains", "rainy", "వర్షం తర్వాత", "వర్షం", "వర్షాలు", "వాన పడ్డంక", "వాన తర్వాత", "వాన", "వానలు", "बारिश के बाद", "बारिश", "वर्षा", "மழைக்குப் பிறகு", "மழை"],
+
+  "onset_words": {
+    "yesterday": ["yesterday", "నిన్న", "कल", "நேற்று"],
+    "today": ["today", "this morning", "ఇయ్యాల", "ఈరోజు", "आज", "இன்று"],
+    "this week": ["this week", "last week", "a week", "వారం", "सप्ताह", "हफ्ते", "வாரம்"],
+    "some days": ["days", "రోజులు", "రోజుల", "दिन", "நாட்கள்", "நாளாக"]
+  },
+
+  "spread": {
+    "most": ["whole field", "entire field", "most of the field", "most plants", "all plants", "whole farm", "everywhere", "all over", "పొలం మొత్తం", "మొత్తం పొలం", "పొలమంతా", "అన్ని మొక్కలు", "చాలా మొక్కలు", "అంతా", "అంతటా", "पूरे खेत", "पूरा खेत", "सारे पौधे", "सभी पौधे", "सब पौधों", "முழு வயல்", "வயல் முழுவதும்", "எல்லா செடி", "எல்லாச் செடிகளிலும்"],
+    "few": ["few plants", "some plants", "a few", "one corner", "corner", "కొన్ని మొక్కలు", "కొన్ని", "కొద్ది", "ఒక మూల", "कुछ पौधे", "कुछ", "थोड़े", "एक कोने", "சில செடி", "சில செடிகளில்", "ஒரு மூலை"]
+  },
+
+  "intents": {
+    "dose": ["dose", "dosage", "how much", "how many ml", "mixing", "mix", "ratio", "per litre", "per liter", "per tank", "ml", "gram per", "ఎంత కలపాలి", "ఎంత మోతాదు", "మోతాదు", "కలపాలి", "కలిపి", "లీటరు నీటికి", "లీటర్ నీటికి", "డోస్", "ఎంత వేయాలి", "कितना डालें", "कितना मिला", "कितनी मात्रा", "खुराक", "मात्रा", "मिलाना", "मिलाएँ", "अनुपात", "எவ்வளவு கலக்க", "எவ்வளவு", "அளவு", "கலக்க", "டோஸ்"],
+    "spray": ["spray", "spraying", "sprayed", "pesticide", "fungicide", "insecticide", "medicine", "cheyyala", "kottala", "స్ప్రే", "మందు", "పిచికారీ", "పిచికారి", "కొట్టాలా", "కొట్టాల", "స్ప్రే చేయాలా", "छिड़काव", "स्प्रे", "दवा", "कीटनाशक", "फफूंदनाशी", "தெளிக்க", "தெளிப்பு", "மருந்து", "ஸ்ப்ரே"]
+  },
+
+  "farm_words": ["crop", "farm", "field", "plant", "plants", "leaf", "leaves", "seed", "soil", "harvest", "yield", "pest", "disease", "fertiliser", "fertilizer", "irrigation", "పంట", "పొలం", "మొక్క", "ఆకు", "నేల", "విత్తనం", "ఎరువు", "తెగులు", "పురుగు", "फसल", "खेत", "पौधा", "पत्ती", "मिट्टी", "बीज", "खाद", "रोग", "कीट", "பயிர்", "வயல்", "செடி", "இலை", "மண்", "விதை", "உரம்", "நோய்", "பூச்சி"],
+
+  "labels": {
+    "crops": {
+      "tomato": {"en": "tomato", "te": "టమాటా", "hi": "टमाटर", "ta": "தக்காளி"},
+      "chilli": {"en": "chilli", "te": "మిరప", "hi": "मिर्च", "ta": "மிளகாய்"},
+      "paddy": {"en": "paddy", "te": "వరి", "hi": "धान", "ta": "நெல்"},
+      "cotton": {"en": "cotton", "te": "పత్తి", "hi": "कपास", "ta": "பருத்தி"},
+      "maize": {"en": "maize", "te": "మొక్కజొన్న", "hi": "मक्का", "ta": "மக்காச்சோளம்"},
+      "groundnut": {"en": "groundnut", "te": "వేరుశనగ", "hi": "मूंगफली", "ta": "நிலக்கடலை"},
+      "pulses": {"en": "pulses", "te": "కంది, పెసర", "hi": "दलहन", "ta": "பருப்பு பயிர்"}
+    },
+    "symptoms": {
+      "brown_spots": {"en": "brown spots", "te": "గోధుమ రంగు మచ్చలు", "hi": "भूरे धब्बे", "ta": "பழுப்பு புள்ளிகள்"},
+      "spots": {"en": "spots on leaves", "te": "ఆకుల మీద మచ్చలు", "hi": "पत्तों पर धब्बे", "ta": "இலைகளில் புள்ளிகள்"},
+      "ring_halo": {"en": "rings around the spots", "te": "మచ్చల చుట్టూ రింగులు", "hi": "धब्बों के चारों ओर घेरे", "ta": "புள்ளிகளைச் சுற்றி வளையங்கள்"},
+      "water_soaked": {"en": "wet dark patches", "te": "తడిగా నల్లటి మచ్చలు", "hi": "गीले काले धब्बे", "ta": "ஈரமான கருப்புத் திட்டுகள்"},
+      "white_mold": {"en": "white mould", "te": "తెల్లని బూజు", "hi": "सफेद फफूंद", "ta": "வெள்ளை பூஞ்சை"},
+      "leaf_curl": {"en": "leaves curling", "te": "ఆకులు ముడుచుకోవడం", "hi": "पत्ते मुड़ना", "ta": "இலைகள் சுருளுதல்"},
+      "leaf_curl_up": {"en": "the leaves are curling upward", "te": "ఆకులు పైకి ముడుచుకుంటున్నయి", "hi": "पत्ते ऊपर की ओर मुड़ रहे हैं", "ta": "இலைகள் மேல்நோக்கிச் சுருள்கின்றன"},
+      "crinkled_stunted": {"en": "small, stunted growth", "te": "ఎదుగుదల లేకుండా చిన్నగా", "hi": "छोटे, रुके हुए पौधे", "ta": "வளர்ச்சி குன்றிய செடிகள்"},
+      "whitefly": {"en": "small white insects", "te": "చిన్న తెల్ల పురుగులు", "hi": "छोटे सफेद कीड़े", "ta": "சிறிய வெள்ளைப் பூச்சிகள்"},
+      "thrips": {"en": "tiny thrips insects", "te": "తామర పురుగులు", "hi": "थ्रिप्स कीट", "ta": "இலைப்பேன் பூச்சிகள்"},
+      "hopper": {"en": "brown hoppers", "te": "గోధుమ రంగు దోమలు", "hi": "भूरे फुदके", "ta": "பழுப்பு தத்துப்பூச்சிகள்"},
+      "caterpillar": {"en": "worms or caterpillars", "te": "పురుగులు", "hi": "कीड़े या इल्लियाँ", "ta": "புழுக்கள்"},
+      "fruit_hole": {"en": "holes in the fruit", "te": "కాయలల్ల బెజ్జాలు", "hi": "फल में छेद", "ta": "காயில் துளைகள்"},
+      "pink_worm": {"en": "pink worm", "te": "గులాబీ రంగు పురుగు", "hi": "गुलाबी सुंडी", "ta": "இளஞ்சிவப்புப் புழு"},
+      "whorl_damage": {"en": "damage in the whorl", "te": "మొవ్వులో నష్టం", "hi": "गोभ में नुकसान", "ta": "குருத்தில் சேதம்"},
+      "leaf_holes": {"en": "holes in the leaves", "te": "ఆకుల్లో రంధ్రాలు", "hi": "पत्तों में छेद", "ta": "இலைகளில் துளைகள்"},
+      "wilting": {"en": "wilting", "te": "వాడిపోవడం", "hi": "मुरझाना", "ta": "வாடுதல்"},
+      "sudden_wilt": {"en": "sudden wilting while green", "te": "ఒక్కసారిగా వాడిపోవడం", "hi": "अचानक मुरझाना", "ta": "திடீர் வாடல்"},
+      "yellowing": {"en": "yellow leaves", "te": "పసుపు రంగు ఆకులు", "hi": "पीले पत्ते", "ta": "மஞ்சள் இலைகள்"},
+      "fruit_rot_bottom": {"en": "black bottom on the fruit", "te": "కాయ అడుగు నల్లగా", "hi": "फल का निचला भाग काला", "ta": "காயின் அடிப்பகுதி கருப்பு"},
+      "sunken_spots": {"en": "sunken spots on the fruit", "te": "కాయల మీద నొక్కుకుపోయిన మచ్చలు", "hi": "फलों पर दबे हुए धब्बे", "ta": "காய்களில் குழிந்த புள்ளிகள்"},
+      "blast_spot": {"en": "diamond-shaped spots", "te": "కంటి ఆకారం మచ్చలు", "hi": "आँख जैसे धब्बे", "ta": "வைர வடிவப் புள்ளிகள்"},
+      "sheath_lesion": {"en": "lesions on the stem", "te": "మొదల్ల మచ్చలు", "hi": "तने पर घाव", "ta": "தண்டில் புண்கள்"},
+      "burnt_patches": {"en": "burnt patches", "te": "మాడిపోయిన చోట్లు", "hi": "जले हुए हिस्से", "ta": "கருகிய பகுதிகள்"},
+      "dead_heart": {"en": "dead heart", "te": "మొవ్వు ఎండిపోవడం", "hi": "सूखी गोभ", "ta": "நடுக்குருத்து காய்தல்"},
+      "white_ear": {"en": "white ears", "te": "తెల్ల కంకులు", "hi": "सफेद बालियाँ", "ta": "வெண் கதிர்கள்"},
+      "early_leaf_drop": {"en": "leaves falling", "te": "ఆకులు రాలిపోవడం", "hi": "पत्ते झड़ना", "ta": "இலைகள் உதிர்தல்"}
+    }
+  }
+}
